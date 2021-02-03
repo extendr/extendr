@@ -41,8 +41,8 @@
 
 <meta property="og:title" content="Knitr engines — eng_extendr" />
 <meta property="og:description" content="Two knitr engines that enable code chunks of type extendr (individual Rust
-statements to be evaluated) and extendrfuns (Rust functions that will be
-exported to R)." />
+statements to be evaluated via rust_eval()) and extendrsrc (Rust functions
+or classes that will be exported to R via rust_source())." />
 
 
 
@@ -127,13 +127,13 @@ exported to R)." />
 
     <div class="ref-description">
     <p>Two knitr engines that enable code chunks of type <code>extendr</code> (individual Rust
-statements to be evaluated) and <code>extendrfuns</code> (Rust functions that will be
-exported to R).</p>
+statements to be evaluated via <code><a href='rust_eval.html'>rust_eval()</a></code>) and <code>extendrsrc</code> (Rust functions
+or classes that will be exported to R via <code><a href='rust_source.html'>rust_source()</a></code>).</p>
     </div>
 
     <pre class="usage"><span class='fu'>eng_extendr</span><span class='op'>(</span><span class='va'>options</span><span class='op'>)</span>
 
-<span class='fu'>eng_extendrfuns</span><span class='op'>(</span><span class='va'>options</span><span class='op'>)</span></pre>
+<span class='fu'>eng_extendrsrc</span><span class='op'>(</span><span class='va'>options</span><span class='op'>)</span></pre>
 
     <h2 class="hasAnchor" id="arguments"><a class="anchor" href="#arguments"></a>Arguments</h2>
     <table class="ref-arguments">
@@ -163,7 +163,7 @@ exported to R).</p>
 </div>
 
 <div class="pkgdown">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/">pkgdown</a> 1.6.1.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/">pkgdown</a> 1.6.0.</p>
 </div>
 
       </footer>
