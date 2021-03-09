@@ -101,4 +101,3 @@ jobs:
         with:
           name: ${{ runner.os }}-r${{ matrix.config.r }}-rust${{ matrix.config.rust-version }}-results
           path: check
-
