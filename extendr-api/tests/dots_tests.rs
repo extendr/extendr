@@ -87,6 +87,5 @@ fn dots_try_from_and_find() {
         assert!(Dots::try_from(eval_string("(function(...) environment())(1)")?).is_ok());
         assert!(Dots::try_from(Robj::from(1.0)).is_err());
         assert!(Dots::try_from(eval_string("new.env()")?).is_err());
-        assert_eq!(Dots::find(), None);
     }
 }

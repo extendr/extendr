@@ -5,10 +5,6 @@
 //! See [Working with variable bindings](https://cran.r-project.org/doc/manuals/r-devel/R-exts.html#Working-with-variable-bindings-1).
 //!
 //! [`Dots`] is built upon [`Environment`].
-//! `Dots` should always be fetched from inside
-//! the body of a function via `Dots::find()`.
-//! This calls [`extendr_ffi::dots::R_findDotsEnv`] to walk the
-//! environments and fine where `...`, if anywhere, is defined.
 //!
 //! `Dots` can be iterated over using `.iter()` or extracted
 //! manually by index or name via [`Dots::get()`].
@@ -17,12 +13,6 @@
 //! It can either be a value, missing, a promise, or an already-evaluated expression.
 //!
 //! To extract the underlying value of a `Dot` call [`Dot::value()`].
-//!
-//! Common operations (note you should always handle `None` safely!):
-//!
-//! - Dots are missing: `Dots::find().is_none()`
-//! - Dots are empty: `Dots::find().unwrap().is_empty()`
-//! - Dots are unnamed: `Dots::find().unwrap().names().is_none()`
 //!
 //! ## Example:
 //!
@@ -132,17 +122,6 @@ impl Dot {
 }
 
 impl Dots {
-    pub fn find() -> Option<Self> {
-        let dots_env = unsafe {
-            let sexp = extendr_ffi::dots::R_findDotsEnv(Environment::current().get());
-            if sexp == extendr_ffi::R_EmptyEnv || extendr_ffi::dots::R_DotsLength(sexp) == 0 {
-                return None;
-            }
-            Robj::from_sexp(sexp)
-        };
-        Environment::try_from(dots_env).ok().map(Dots)
-    }
-
     pub fn len(&self) -> usize {
         unsafe { extendr_ffi::dots::R_DotsLength(self.0.get()) as usize }
     }
