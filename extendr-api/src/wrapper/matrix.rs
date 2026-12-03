@@ -47,7 +47,7 @@ impl<T, const NDIM: usize> RArray<T, NDIM> {
     /// Equivalent to `dim()` in R
     pub fn get_dim(&self) -> Vec<usize> {
         self.robj
-            .get_attrib(wrapper::symbol::dim_symbol())
+            .get_attrib(Symbol::dim())
             .and_then(|dim| dim.as_integer_vector())
             .map(|vec| vec.into_iter().map(|x| x as usize).collect())
             .unwrap_or_else(|| vec![self.robj.len()])
@@ -100,7 +100,7 @@ where
         let sexptype = T::sexptype();
         let len = dim.iter().product();
         let mut robj = Robj::alloc_vector(sexptype, len);
-        robj.set_attrib(wrapper::symbol::dim_symbol(), dim).unwrap();
+        robj.set_attrib(Symbol::dim(), dim).unwrap();
         RArray::from_parts(robj)
     }
 }
@@ -250,7 +250,7 @@ where
     pub fn new_column<F: FnMut(usize) -> T>(nrows: usize, f: F) -> Self {
         let mut robj = (0..nrows).map(f).collect::<Robj>();
         let dim = [nrows];
-        robj.set_attrib(wrapper::symbol::dim_symbol(), dim).unwrap();
+        robj.set_attrib(Symbol::dim(), dim).unwrap();
         RArray::from_parts(robj)
     }
 
@@ -331,7 +331,7 @@ where
             })
             .collect::<Robj>();
         let dim = [nrows, ncols];
-        robj.set_attrib(wrapper::symbol::dim_symbol(), dim).unwrap();
+        robj.set_attrib(Symbol::dim(), dim).unwrap();
         RArray::from_parts(robj)
     }
 
@@ -499,7 +499,7 @@ where
             })
             .collect::<Robj>();
         let dim = [nrows, ncols, nmatrix];
-        robj.set_attrib(wrapper::symbol::dim_symbol(), dim).unwrap();
+        robj.set_attrib(Symbol::dim(), dim).unwrap();
         RArray::from_parts(robj)
     }
 

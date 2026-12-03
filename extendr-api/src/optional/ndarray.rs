@@ -65,7 +65,7 @@ For all array uses in Rust, refer to the [`ArrayBase`] documentation, which expl
 use ndarray::prelude::*;
 use ndarray::{Data, ShapeBuilder};
 
-use crate::prelude::{c64, dim_symbol, Rcplx, Rfloat, Rint};
+use crate::prelude::{c64, Rcplx, Rfloat, Rint, Symbol};
 use crate::*;
 
 macro_rules! make_array_view_1 {
@@ -167,7 +167,7 @@ where
             .copied()
             .collect::<Robj>();
         result.set_attrib(
-            dim_symbol(),
+            Symbol::dim(),
             value
                 .shape()
                 .iter()

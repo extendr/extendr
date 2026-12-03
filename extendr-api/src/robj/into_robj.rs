@@ -712,7 +712,7 @@ pub trait RobjItertools: Iterator {
                 prod
             )));
         }
-        vector.set_attrib(wrapper::symbol::dim_symbol(), dims.iter().collect::<Robj>())?;
+        vector.set_attrib(Symbol::dim(), dims.iter().collect::<Robj>())?;
         let _data = vector.as_typed_slice().ok_or(Error::Other(
             "Unknown error in converting to slice".to_string(),
         ))?;

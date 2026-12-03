@@ -4,7 +4,7 @@ use crate::error::{Error, Result};
 use crate::na::CanBeNA;
 use crate::robj::{Attributes, Length, Robj, Types};
 use crate::scalar::{Rbool, Rfloat, Rint};
-use crate::wrapper::{Doubles, Integers, List, Logicals, Rstr, Strings};
+use crate::wrapper::{Doubles, Integers, List, Logicals, Rstr, Strings, Symbol};
 use crate::Rany;
 use serde::de::{
     Deserialize, DeserializeSeed, Deserializer, EnumAccess, MapAccess, SeqAccess, VariantAccess,
@@ -201,7 +201,7 @@ impl<'de> EnumAccess<'de> for &'de Robj {
                 Ok((variant, self))
             }
             Rany::List(list) if list.len() == 1 => {
-                if let Some(keys) = self.get_attrib(crate::wrapper::symbol::names_symbol()) {
+                if let Some(keys) = self.get_attrib(Symbol::names()) {
                     if let Ok(keys) = Strings::try_from(keys) {
                         let keys = keys.as_slice();
                         let values = &list.as_slice()[0];
@@ -554,7 +554,7 @@ impl<'de> Deserializer<'de> for &'de Robj {
     {
         match self.as_any() {
             Rany::List(val) => {
-                if let Some(keys) = self.get_attrib(crate::wrapper::symbol::names_symbol()) {
+                if let Some(keys) = self.get_attrib(Symbol::names()) {
                     if let Ok(keys) = Strings::try_from(keys) {
                         let keys = keys.as_slice();
                         let lg = NamedListGetter {
