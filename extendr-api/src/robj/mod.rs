@@ -944,7 +944,7 @@ pub trait Attributes: Types + Length {
     /// }
     /// ```
     fn names(&self) -> Option<StrIter> {
-        if let Some(names) = self.get_attrib(wrapper::symbol::names_symbol()) {
+        if let Some(names) = self.get_attrib(Symbol::names()) {
             names.as_str_iter()
         } else {
             None
@@ -953,7 +953,7 @@ pub trait Attributes: Types + Length {
 
     /// Return true if this object has an attribute called `names`.
     fn has_names(&self) -> bool {
-        self.has_attrib(wrapper::symbol::names_symbol())
+        self.has_attrib(Symbol::names())
     }
 
     /// Set the `names` attribute from a string iterator.
@@ -983,7 +983,7 @@ pub trait Attributes: Types + Length {
         } else if robj.len() != self.len() {
             Err(Error::NamesLengthMismatch(robj))
         } else {
-            self.set_attrib(wrapper::symbol::names_symbol(), robj)
+            self.set_attrib(Symbol::names(), robj)
         }
     }
 
@@ -998,7 +998,7 @@ pub trait Attributes: Types + Length {
     /// }
     /// ```
     fn dim(&self) -> Option<Integers> {
-        if let Some(dim) = self.get_attrib(wrapper::symbol::dim_symbol()) {
+        if let Some(dim) = self.get_attrib(Symbol::dim()) {
             dim.as_integers()
         } else {
             None
@@ -1015,7 +1015,7 @@ pub trait Attributes: Types + Length {
     /// }
     /// ```
     fn dimnames(&self) -> Option<ListIter> {
-        if let Some(names) = self.get_attrib(wrapper::symbol::dimnames_symbol()) {
+        if let Some(names) = self.get_attrib(Symbol::dimnames()) {
             names.as_list().map(|v| v.values())
         } else {
             None
@@ -1032,7 +1032,7 @@ pub trait Attributes: Types + Length {
     /// }
     /// ```
     fn class(&self) -> Option<StrIter> {
-        if let Some(class) = self.get_attrib(wrapper::symbol::class_symbol()) {
+        if let Some(class) = self.get_attrib(Symbol::class()) {
             class.as_str_iter()
         } else {
             None
@@ -1059,7 +1059,7 @@ pub trait Attributes: Types + Length {
         T::Item: ToVectorValue + AsRef<str>,
     {
         let iter = class.into_iter();
-        self.set_attrib(wrapper::symbol::class_symbol(), iter.collect::<Robj>())
+        self.set_attrib(Symbol::class(), iter.collect::<Robj>())
     }
 
     /// Return true if this object has this class attribute.
@@ -1089,7 +1089,7 @@ pub trait Attributes: Types + Length {
     /// }
     /// ```
     fn levels(&self) -> Option<StrIter> {
-        if let Some(levels) = self.get_attrib(wrapper::symbol::levels_symbol()) {
+        if let Some(levels) = self.get_attrib(Symbol::levels()) {
             levels.as_str_iter()
         } else {
             None

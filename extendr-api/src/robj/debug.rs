@@ -9,7 +9,7 @@ use crate::wrapper::*;
 impl std::fmt::Debug for Symbol {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         if self.is_missing_arg() {
-            write!(f, "missing_arg()")
+            write!(f, "Symbol::missing_arg()")
         } else {
             #[cfg(not(r_4_5))]
             if self.is_unbound_value() {
@@ -55,7 +55,7 @@ impl std::fmt::Debug for Robj {
                    NILSXP => write!(f, "Robj::null()"),
                    SYMSXP => {
                        if self.is_missing_arg() {
-                           write!(f, "missing_arg()")
+                           write!(f, "Symbol::missing_arg()")
                        } else if self.is_unbound_value() {
                            write!(f, "unbound_value()")
                        } else {
