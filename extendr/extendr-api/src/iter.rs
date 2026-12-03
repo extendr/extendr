@@ -1,7 +1,6 @@
 use crate::*;
 
 use extendr_ffi::{R_NaString, R_NilValue, Rf_isFactor, INTEGER, STRING_ELT, TYPEOF};
-use wrapper::symbol::levels_symbol;
 /// Iterator over name-value pairs in lists.
 pub type NamedListIter = std::iter::Zip<StrIter, ListIter>;
 
@@ -203,7 +202,7 @@ pub trait AsStrIter: GetSexp + Types + Length + Attributes + Rinternals {
                 })
             }
         } else if self.is_factor() {
-            let levels = self.get_attrib(levels_symbol()).unwrap();
+            let levels = self.get_attrib(Symbol::levels()).unwrap();
             unsafe {
                 Some(StrIter {
                     vector: self.as_robj().clone(),
