@@ -5,8 +5,9 @@ weight: 5
 ---
 
 ```{r}
-#| echo: false
+#| include: false
 library(examples)
+set_rust_chunks("examples", "collections.rs")
 ```
 
 In addition to vectors and [lists](@/development/extendr-macro.md), extendr supports using Rust's `HashMap` type as function arguments. This allows you to work with R named lists using Rust's hash map data structure.
@@ -37,16 +38,18 @@ There are two important behaviors to be aware of when using HashMaps with R list
 
 ### Using HashMaps in Functions
 
-To use a HashMap in your extendr functions, you need to import `std::collections::HashMap` and specify it as a function argument type. Here's a simple example that takes a named list of integers:
+To use a HashMap in your extendr functions, you need to import it from the standard library.
 
-```{.rust}
-use std::collections::HashMap;
+```{rust}
+//| label: use
+//| eval: false
+```
 
-#[extendr]
-fn test_hm_i32(mut x: HashMap<String, i32>) -> List {
-    x.insert("inserted_value".to_string(), 314);
-    List::from_hashmap(x).unwrap()
-}
+Then specify it as a function argument type. Here's a simple example that takes a named list of integers:
+
+```{rust}
+//| label: test_hm_i32
+//| eval: false
 ```
 
 This function accepts a named list of integers, adds a new key-value pair, and returns the modified list back to R using `List::from_hashmap()`.
@@ -61,14 +64,9 @@ Notice that the order of elements in the returned list may differ from the input
 
 When working with named lists that contain different types of values, use `HashMap<String, Robj>` to accept any R object:
 
-```{.rust}
-use std::collections::HashMap;
-
-#[extendr]
-fn test_hm_string(mut x: HashMap<String, Robj>) -> List {
-    x.insert("inserted_value".to_string(), List::new(0).into());
-    List::from_hashmap(x).unwrap()
-}
+```{rust}
+//| label: test_hm_string
+//| eval: false
 ```
 
 ```{r}
@@ -87,46 +85,14 @@ Similar to the examples in the [`serde` integration guide](@/development/serde-i
 
 Here's an example using a custom `Point` struct:
 
-```{.rust}
-#| code-fold: true
-#| code-summary: "View TryFrom trait implementations"
-use std::collections::HashMap;
-
-struct Point {
-    x: f64,
-    y: f64,
-}
-
-impl TryFrom<Robj> for Point {
-    type Error = Error;
-
-    fn try_from(value: Robj) -> std::result::Result<Self, Self::Error> {
-        let inner_vec = Doubles::try_from(value)?;
-        let x: f64 = inner_vec[0].0;
-        let y: f64 = inner_vec[1].0;
-        Ok(Point { x, y })
-    }
-}
-
-impl From<Point> for Doubles {
-    fn from(value: Point) -> Self {
-        Doubles::from_values([value.x, value.y])
-    }
-}
-
-impl From<Point> for Robj {
-    fn from(value: Point) -> Self {
-        Robj::from(Doubles::from(value))
-    }
-}
+```{rust}
+//| label: point
+//| eval: false
 ```
 
-```{.rust}
-#[extendr]
-fn test_hm_custom_try_from(mut x: HashMap<&str, Point>) -> List {
-    x.insert("inserted_value", Point { x: 3.0, y: 0.1415 });
-    List::try_from(x).unwrap()
-}
+```{rust}
+//| label: test_hm_custom_try_from
+//| eval: false
 ```
 
 This function accepts a named list where each element is a numeric vector of length 2, which gets converted to a `Point` struct:

@@ -1,6 +1,8 @@
+// ---- use ----
 use extendr_api::prelude::*;
 use std::collections::HashMap;
 
+// ---- test_hm_i32 ----
 /// @export
 #[extendr]
 fn test_hm_i32(mut x: HashMap<String, i32>) -> List {
@@ -8,6 +10,7 @@ fn test_hm_i32(mut x: HashMap<String, i32>) -> List {
     List::try_from(x).unwrap()
 }
 
+// ---- test_hm_string ----
 /// @export
 #[extendr]
 fn test_hm_string(mut x: HashMap<String, Robj>) -> List {
@@ -15,6 +18,7 @@ fn test_hm_string(mut x: HashMap<String, Robj>) -> List {
     List::try_from(x).unwrap()
 }
 
+// ---- point ----
 pub struct Point {
     x: f64,
     y: f64,
@@ -43,6 +47,7 @@ impl From<Point> for Robj {
     }
 }
 
+// ---- test_hm_custom_try_from ----
 /// @export
 #[extendr]
 fn test_hm_custom_try_from(mut x: HashMap<&str, Point>) -> List {
@@ -50,6 +55,7 @@ fn test_hm_custom_try_from(mut x: HashMap<&str, Point>) -> List {
     List::try_from(x).unwrap()
 }
 
+// ---- module ----
 extendr_module! {
     mod collections;
     fn test_hm_i32;

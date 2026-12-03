@@ -29,7 +29,7 @@ reset:
     rm -rf public
 
 # Install Node.js dependencies
-install: bun basecoat
+setup: bun basecoat
     @echo "Successfully installed dependencies and copied basecoat files to static."
 
 [private]
@@ -40,6 +40,14 @@ bun:
 basecoat:
     mkdir -p static/js/
     cp node_modules/basecoat-css/dist/js/*.min.js static/js/
+
+# Document R package at packages/{{name}}
+doc:
+    Rscript -e 'devtools::document("packages/examples")'
+
+# Install R package at packages/{{name}}
+install:
+    Rscript -e 'devtools::install("packages/examples")'
 
 # Create a new documentation page at r-markdown/{{path}}.qmd
 page path:

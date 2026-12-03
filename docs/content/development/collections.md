@@ -1,9 +1,8 @@
 ---
-title: Using HashMaps
-description: ''
+title: "Using HashMaps"
+description: ""
 weight: 5
 ---
-
 
 In addition to vectors and [lists](@/development/extendr-macro.md), extendr supports using Rust's `HashMap` type as function arguments. This allows you to work with R named lists using Rust's hash map data structure.
 
@@ -26,22 +25,27 @@ The table below shows common HashMap types that can be used with extendr:
 {% <callout type="warning"> %}
 There are two important behaviors to be aware of when using HashMaps with R lists:
 
-1.  **Unordered**: HashMaps do not maintain insertion order. When you convert a HashMap back to an R list using `List::from_hashmap()`, the order of elements may differ from the original input.
+1. **Unordered**: HashMaps do not maintain insertion order. When you convert a HashMap back to an R list using `List::from_hashmap()`, the order of elements may differ from the original input.
 
-2.  **Duplicate Names**: If an R list contains duplicate names (e.g., `list(x = 1, x = 2)`), only the last value will be retained in the HashMap. In this example, the HashMap would contain `("x", 2)`.
-    {% </callout> %}
+2. **Duplicate Names**: If an R list contains duplicate names (e.g., `list(x = 1, x = 2)`), only the last value will be retained in the HashMap. In this example, the HashMap would contain `("x", 2)`.
+{% </callout> %}
 
 ### Using HashMaps in Functions
 
-To use a HashMap in your extendr functions, you need to import `std::collections::HashMap` and specify it as a function argument type. Here's a simple example that takes a named list of integers:
+To use a HashMap in your extendr functions, you need to import it from the standard library.
 
 ``` rust
+use extendr_api::prelude::*;
 use std::collections::HashMap;
+```
 
+Then specify it as a function argument type. Here's a simple example that takes a named list of integers:
+
+``` rust
 #[extendr]
 fn test_hm_i32(mut x: HashMap<String, i32>) -> List {
     x.insert("inserted_value".to_string(), 314);
-    List::from_hashmap(x).unwrap()
+    List::try_from(x).unwrap()
 }
 ```
 
@@ -52,17 +56,17 @@ test_hm_i32(list(a = 1L, b = 2L, c = 3L))
 ```
 
 ``` output
-$a
-[1] 1
-
-$b
-[1] 2
+$inserted_value
+[1] 314
 
 $c
 [1] 3
 
-$inserted_value
-[1] 314
+$b
+[1] 2
+
+$a
+[1] 1
 ```
 
 Notice that the order of elements in the returned list may differ from the input order due to HashMap's unordered nature.
@@ -72,12 +76,10 @@ Notice that the order of elements in the returned list may differ from the input
 When working with named lists that contain different types of values, use `HashMap<String, Robj>` to accept any R object:
 
 ``` rust
-use std::collections::HashMap;
-
 #[extendr]
 fn test_hm_string(mut x: HashMap<String, Robj>) -> List {
     x.insert("inserted_value".to_string(), List::new(0).into());
-    List::from_hashmap(x).unwrap()
+    List::try_from(x).unwrap()
 }
 ```
 
@@ -92,14 +94,14 @@ test_hm_string(
 ```
 
 ``` output
-$a
-[1] 1
-
 $inserted_value
 list()
 
 $c
 [1] 1 2 3
+
+$a
+[1] 1
 
 $b
 [1] "hello"
@@ -112,11 +114,7 @@ Similar to the examples in the [`serde` integration guide](@/development/serde-i
 Here's an example using a custom `Point` struct:
 
 ``` rust
-#| code-fold: true
-#| code-summary: "View TryFrom trait implementations"
-use std::collections::HashMap;
-
-struct Point {
+pub struct Point {
     x: f64,
     y: f64,
 }
@@ -166,9 +164,6 @@ test_hm_custom_try_from(
 ```
 
 ``` output
-$origin
-[1] 0 0
-
 $point_a
 [1] 1 2
 
@@ -177,6 +172,9 @@ $point_b
 
 $inserted_value
 [1] 3.0000 0.1415
+
+$origin
+[1] 0 0
 ```
 
 ## See Also

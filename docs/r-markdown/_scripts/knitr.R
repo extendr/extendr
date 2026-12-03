@@ -10,7 +10,25 @@ files <- if (path == ".") {
 
 library(rextendr)
 
+set_rust_chunks <- function(package, file, roxygen = FALSE) {
+  rust <- readLines(file.path("packages", package, "src/rust/src", file))
+  if (!roxygen) {
+    rust <- rust[!grepl("^\\s*///", rust)]
+  }
+  knitr::read_chunk(lines = sub("^//\\s*(-{4,})", "## \\1", rust))
+}
+
 knitr::render_markdown()
+
+# silence warning about unregistered rust engine (can remove this when rust engine reaches knitr)
+knitr::knit_engines$set(rust = function(options) {
+  knitr::engine_output(options, options$code, "")
+})
+
+# set render directory to project root (location of justfile)
+knitr::opts_knit$set(root.dir = getwd())
+
+# knitr post-processing
 knitr::knit_hooks$set(document = function(x) {
   x <- strsplit(paste(x, collapse = "\n"), "\n")[[1]]
 
