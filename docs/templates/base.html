@@ -1,6 +1,5 @@
 <!doctype html>
-<html lang="en"
-      class="dark">
+<html lang="en" class="dark scrollbar-gutter-stable">
     <head>
         {% if page %}
         {% set meta = page %}
@@ -120,15 +119,25 @@
     </head>
     <body>
         {% include "sidebar.html" %}
-        <main>
-            <header class="bg-sidebar sticky inset-x-0 top-0 isolate flex shrink-0 items-center gap-2 border-b z-10">
+        <div>
+            <header class="bg-sidebar sticky top-0 z-10 flex h-14 items-center gap-2 border-b px-4">
                 {% include "navbar.html" %}
             </header>
-            <div class="p-4 md:p-6 xl:p-12">
-                <main class="mx-auto relative flex w-full max-w-screen-xl gap-8">
+            <main class="@container p-4 md:p-6 xl:p-12">
+                {% block main %}
+                <article class="relative mx-auto flex w-full max-w-3xl flex-col gap-4">
+                    <header class="border-b pb-2">
+                        <h1 class="font-mono text-2xl font-semibold leading-tight md:text-4xl">{{ meta.title }}</h1>
+                        {% if meta.description %}
+                        <p class="text-muted-foreground mt-1">{{ meta.description }}</p>
+                        {% endif %}
+                        {% block byline %}{% endblock byline %}
+                    </header>
                     {% block content %}{% endblock content %}
-                </main>
-            </div>
-        </main>
+                    <aside class="absolute left-full top-0 ml-8 hidden h-full w-60 text-sm @min-[82rem]:block">{% block aside %}{% endblock aside %}</aside>
+                </article>
+                {% endblock main %}
+            </main>
+        </div>
     </body>
 </html>

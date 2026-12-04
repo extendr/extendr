@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
-{% block content %}
-<div class="mx-auto w-full flex-1 max-w-screen-md">
+{% block main %}
+<div class="mx-auto w-full max-w-3xl">
     <header class="space-y-2">
         <h1 class="text-xl font-semibold tracking-tight md:text-4xl">
             {{ section.title }}
@@ -11,9 +11,7 @@
         </p>
     </header>
     <div class="mt-4">
-        <div id="landing-code-example">
-            {{ section.content | safe }}
-        </div>
+        {{ section.content | safe }}
     </div>
 </div>
-{% endblock content %}
+{% endblock main %}
