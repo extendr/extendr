@@ -1,51 +1,102 @@
 ---
-title: Project Structure
-description: ''
+title: "Project Structure"
+description: "Learn about the files rextendr generates when scaffolding a Rust-powered R package"
 weight: 8
 ---
 
+A Rust-powered R package starts as an ordinary R package. Create one with
+`usethis::create_package()`, then add the extendr scaffolding with
+`rextendr::use_extendr()`:
 
-When you run `rextendr::use_extendr()` for the first time, it will generate the
-scaffolding needed to integrate Rust code into an R package. The result is a
-directory structure that is fairly unique among R packages, so this page serves
-to give a high level overview of the generated files, focusing on those that are
-relevant to you as an R package developer. The package directory should have the
-following structure:
+```r
+# setup R package
+usethis::create_package("helloextendr")
 
-    .
-    ├── R
-    │   └── extendr-wrappers.R
-    ├── cleanup
-    ├── cleanup.win
-    ├── configure
-    ├── configure.win
-    ├── src
-    │   ├── .gitignore
-    │   ├── Makevars.in
-    │   ├── Makevars.win.in
-    │   ├── entrypoint.c
-    │   ├── <pkg>-win.def
-    │   └── rust
-    │       ├── Cargo.toml
-    |       ├── document.rs
-    │       └── src
-    │           └── lib.rs
-    └── tools
-        ├── config.R
-        └── msrv.R
+# add extendr scaffolding
+rextendr::use_extendr()
+```
 
-As an R package developer, the file `R/extendr-wrappers.R` will perhaps look the
-most familiar to you. This file contains auto-generated R wrapper functions that
-call compiled Rust code via `.Call()`. The file is regenerated every time you
-call `devtools::document()`. It should never be edited by hand. In fact, with
-the exception of `Cargo.toml` and Rust scripts in `rust/src/`, none of the files
-listed above should ever be edited by hand.
+The result is a directory structure that is fairly unique among R packages:
 
-### The Cargo manifest
+``` output
+.
+├── .gitignore
+├── .Rbuildignore
+├── .vscode
+│   └── settings.json
+├── cleanup
+├── cleanup.win
+├── configure
+├── configure.win
+├── DESCRIPTION
+├── NAMESPACE
+├── R
+│   └── extendr-wrappers.R
+├── src
+│   ├── .gitignore
+│   ├── entrypoint.c
+│   ├── helloextendr-win.def
+│   ├── Makevars.in
+│   ├── Makevars.win.in
+│   └── rust
+│       ├── Cargo.toml
+│       └── src
+│           └── lib.rs
+└── tools
+    ├── config.R
+    ├── document.R
+    └── msrv.R
+```
 
-The `Cargo.toml` file, also known as a manifest, defines the crate name,
-edition, dependencies, and build profiles. By default, you should see this in
-your manifest:
+That is a lot of new files, but you will only ever edit a couple of them. The
+rest fall into two groups: R code that is generated for you, and scaffolding
+that tells R how to build Rust. The following sections give a brief rundown of
+each.
+
+## DESCRIPTION
+
+First, note that `rextendr::use_extendr()` adds a few fields to your 
+`DESCRIPTION`:
+
+<div class="code-with-filename">
+
+**DESCRIPTION**
+
+``` text
+Package: helloextendr
+Title: What the Package Does (One Line, Title Case)
+Version: 0.0.0.9000
+Authors@R: 
+    person("First", "Last", , "first.last@example.com", role = c("aut", "cre"))
+Description: What the package does (one paragraph).
+License: `use_mit_license()`, `use_gpl3_license()` or friends to pick a
+    license
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 8.1.1
+Config/rextendr/version: 0.5.0
+SystemRequirements: Cargo (Rust's package manager), rustc >= 1.65.0, xz
+Depends: 
+    R (>= 4.2)
+```
+
+</div>
+
+`SystemRequirements` tells users and CRAN that your package needs Cargo and
+`rustc` to build. The `rustc` version listed there is your package's minimum
+supported Rust version, which is checked every time the package is installed.
+See [CRAN's Rust versions](@/publishing/cran-msrv.md) for advice on choosing
+one. `Config/rextendr/version` records the version of rextendr used to
+scaffold the package, and `Depends` sets the minimum version of R that extendr
+supports.
+
+## Rust code
+
+Everything in `src/rust/` is a regular Rust crate. These are the files you will 
+spend your time in. Its manifest, `Cargo.toml`, declares the crate's name and 
+its dependencies, similar to the `Imports` and `Depends` fields in 
+`DESCRIPTION`. You can add dependencies with `rextendr::use_crate()` or, if you
+prefer a terminal, `cargo add`:
 
 <div class="code-with-filename">
 
@@ -53,19 +104,15 @@ your manifest:
 
 ``` toml
 [package]
-name = 'hellorust'
+name = 'helloextendr'
 publish = false
 version = '0.1.0'
 edition = '2021'
 rust-version = '1.65'
 
 [lib]
-crate-type = ['rlib', 'staticlib']
-name = 'hellorust'
-
-[[bin]]
-name = 'document'
-path = 'document.rs'
+crate-type = [ 'staticlib' ]
+name = 'helloextendr'
 
 [dependencies]
 extendr-api = '*'
@@ -77,22 +124,9 @@ codegen-units = 1
 
 </div>
 
-Note that the crate is built as both an `rlib` (used by the `document` binary to
-introspect exports) and a `staticlib` (linked into the R package). The `[[bin]]`
-entry registers `document.rs` as an executable used to generate R wrappers at
-build time, the content of `R/extendr-wrappers.R`. You should never touch these
-parts of your manifest, as they are critical to the build process. If there are
-other crates you want to depend on, though, you will need to list them here
-under `[dependencies]`, similar to `imports` in `DESCRIPTION`. We provide a
-small utility `use_crate()` for this purpose. You can also add them by hand or
-call `cargo add` in the terminal if you prefer.
-
-### The crate library
-
-While you can add Rust scripts to `rust/src/` to organize your Rust code as you
-see fit, by default, it will consist of a single Rust file, `lib.rs`. This is
-the main Rust library file where you gather Rust code to be linked into R. The
-scaffolded version will initially contain a simple `hello_world()` example:
+The crate's source lives in `src/rust/src/`, starting with `lib.rs`. The
+scaffolded version contains a simple `hello("world")` example, with the
+`extendr_module!` macro listing the functions exposed to R:
 
 <div class="code-with-filename">
 
@@ -102,68 +136,75 @@ scaffolded version will initially contain a simple `hello_world()` example:
 use extendr_api::prelude::*;
 
 /// Return string `"Hello world!"` to R.
+/// @param name A name to greet.
 /// @export
 #[extendr]
-fn hello_world() -> &'static str {
-    "Hello world!"
+fn hello(name: String) -> String {
+    format!("Hello {name}!")
 }
 
 // Macro to generate exports.
 // This ensures exported functions are registered with R.
 // See corresponding C code in `entrypoint.c`.
 extendr_module! {
-    mod hellorust;
-    fn hello_world;
+    mod helloextendr;
+    fn hello;
 }
 ```
 
 </div>
 
-The `extendr_module!` macro controls which functions, `impl` blocks, and
-submodules are exposed to R. Every function you want available in R must be
-listed in an `extendr_module!`.
+## R wrappers
 
-### Git ignore
-
-One other file that you may on occasion find it helpful to edit is
-`src/.gitignore`. This local .gitignore ignores artifacts of the build process
-that should not be committed:
+`R/extendr-wrappers.R` holds the R functions that call your Rust code via
+`.Call()`, one for each function listed in `extendr_module!`. It is regenerated
+every time you call `devtools::document()`, so it should never be edited by
+hand. Note how the Rust doc comments on `hello()` become its roxygen
+documentation:
 
 <div class="code-with-filename">
 
-**src/.gitignore**
+**R/extendr-wrappers.R**
 
-``` default
-*.o
-*.so
-*.dll
-target
-.cargo
-rust/vendor
-Makevars
-Makevars.win
+``` r
+# Generated by extendr: Do not edit by hand
+# nolint start
+
+#' @usage NULL
+#' @useDynLib helloextendr, .registration = TRUE
+NULL
+
+#' Return string `"Hello world!"` to R.
+#' @param name A name to greet.
+#' @export
+hello <- function(name) .Call(wrap__hello, name)
+
+# nolint end
 ```
 
 </div>
 
-## Learn more
+## Build scaffolding
 
-On this page, we only describe the content of files if it is helpful to you as
-an R package developer. If you want to know more about how these files are
-generated and what they are for, you can have a look at the
+The remaining files, the `configure` and `cleanup` scripts at the package root,
+the `Makevars.in` templates and `entrypoint.c` in `src/`, and the helper scripts
+in `tools/`, hand compilation off to Cargo when your package is installed. They
+are managed by rextendr and should never be edited by hand. The generated
+`Makevars`, Cargo's `target/` directory, and any vendored crates are kept out
+of git and the built package by entries in `.gitignore`, `src/.gitignore`, and
+`.Rbuildignore`. If you are curious how all of this works together, see the
 [{rextendr} Internals](@/contributing/06-rextendr-internals.md) page in the
 Contributing guide.
 
-As a reminder, we emphasize that with the exception of `Cargo.toml`,
-`src/rust/src`, and `src/.gitignore`, no scaffolding files should be edited by
-the package developer. We repeat, **DO NOTE EDIT THESE FILES:**
+## Next steps
 
-- `R/extendr-wrappers.R`
-- `~/document.rs`
-- `src/entrypoint.c`
-- `src/Makevars.in` or `src/Makevars.win.in`
-- `src/<pkg>-win.def`
-- `configure` or `configure.win`
-- `tools/msrv.R`
-- `tools/config.R`
-- `cleanup` or `cleanup.win`
+With the scaffolding in place, developing your package comes down to a simple
+loop:
+
+1.  Write Rust functions in `src/rust/src/` and list them in `extendr_module!`.
+2.  Run `devtools::document()` to compile the Rust code and regenerate the R
+    wrappers.
+3.  Run `devtools::load_all()` and call your functions from R.
+
+Try it with the `hello()`. You should be able to call `hello("world")` 
+and get a "Hello world!" reply.
