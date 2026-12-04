@@ -6,7 +6,7 @@
         {
             "label": "test",
             "type": "shell",
-            "command": "cd rust/extendr-api; clear; cargo test --all-features -- --nocapture && cargo doc --target-dir /tmp/doc/",
+            "command": "cd extendr/extendr-api; clear; cargo test --all-features -- --nocapture && cargo doc --target-dir /tmp/doc/",
             "problemMatcher": [
                 "$rustc"
             ],

@@ -6,11 +6,11 @@ on:
     branches:
       - main
     paths:
-      - "rust/**.rs"
-      - "rust/**.R"
-      - "rust/**.toml"
-      - "rust/**.lock"
-      - "rust/tests/**"
+      - "extendr/**.rs"
+      - "extendr/**.R"
+      - "extendr/**.toml"
+      - "extendr/**.lock"
+      - "extendr/tests/**"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

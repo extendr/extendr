@@ -38,7 +38,7 @@ jobs:
     defaults:
       run:
         shell: pwsh
-        working-directory: rust
+        working-directory: extendr
 
     steps:
       - uses: actions/checkout@v6
@@ -58,7 +58,7 @@ jobs:
         with:
           shared-key: ${{ matrix.config.os }}-${{ matrix.config.rust-version }}
           cache-on-failure: true
-          workspaces: rust
+          workspaces: extendr
 
       # Add sccache for compilation caching
       - name: Setup sccache
@@ -166,7 +166,7 @@ jobs:
           cache: always
           install-pandoc: false
           install-quarto: false
-          working-directory: rust/tests/extendrtests
+          working-directory: extendr/tests/extendrtests
           extra-packages: |
             any::rcmdcheck
             github::extendr/rextendr
@@ -192,7 +192,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: ${{ format('{0}-{1}-r{2}-rust-version{3}-{4}-results', runner.os, runner.arch, matrix.config.r, matrix.config.rust-version, matrix.config.id || strategy.job-index) }}
-          path: rust/extendrtests_check
+          path: extendr/extendrtests_check
 
       # Print sccache stats at the end
       - name: Print sccache stats

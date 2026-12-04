@@ -5,11 +5,11 @@ on:
     branches:
       - main
     paths:
-      - "rust/**.rs"
-      - "rust/**.R"
-      - "rust/**.toml"
-      - "rust/**.lock"
-      - "rust/tests/**"
+      - "extendr/**.rs"
+      - "extendr/**.R"
+      - "extendr/**.toml"
+      - "extendr/**.lock"
+      - "extendr/tests/**"
 
 # Cancel previous runs when new commits are pushed
 concurrency:
@@ -68,7 +68,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: rust
+        working-directory: extendr
     steps:
       - uses: actions/checkout@v6
 
@@ -82,7 +82,7 @@ jobs:
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust
+          workspaces: extendr
 
       - name: Clippy workspace without R
         run: cargo clippy --workspace --exclude extendr-engine --all-features -- -D warnings

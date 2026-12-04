@@ -1,16 +1,16 @@
 {
     "rust-analyzer.linkedProjects": [
-        "rust/Cargo.toml",
-        "rust/extendr-api/Cargo.toml",
-        "rust/extendr-engine/Cargo.toml",
-        "rust/extendr-macros/Cargo.toml",
-        "rust/tests/extendrtests/src/rust/Cargo.toml"
+        "extendr/Cargo.toml",
+        "extendr/extendr-api/Cargo.toml",
+        "extendr/extendr-engine/Cargo.toml",
+        "extendr/extendr-macros/Cargo.toml",
+        "extendr/tests/extendrtests/src/rust/Cargo.toml"
     ],
     "rust-analyzer.cargo.extraEnv": {
         // // enable to debug proc-macros
         // "RUSTUP_TOOLCHAIN": "nightly",
         // "RUSTFLAGS": "-Zmacro-backtrace",
         // "RUSTUP_AUTO_INSTALL": "1",
-        "CARGO_TARGET_DIR": "${workspaceFolder}/rust/target"
+        "CARGO_TARGET_DIR": "${workspaceFolder}/extendr/target"
     },
 }

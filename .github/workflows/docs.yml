@@ -24,7 +24,7 @@ jobs:
         with:
           toolchain: nightly
       - name: Docs
-        working-directory: rust
+        working-directory: extendr
         run: cargo doc --workspace --no-deps --document-private-items --features full-functionality
         env:
           RUSTDOCFLAGS: "--enable-index-page -Zunstable-options"
@@ -36,7 +36,7 @@ jobs:
         with:
           clean: true
           branch: gh-pages
-          folder: rust/target/doc
+          folder: extendr/target/doc
           target-folder: extendr
           repository-name: extendr/extendr.github.io
           token: ${{ secrets.PAGES_DEPLOY_TOKEN }}

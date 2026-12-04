@@ -5,11 +5,11 @@ on:
     branches:
       - main
     paths:
-      - "rust/**.rs"
-      - "rust/**.R"
-      - "rust/**.toml"
-      - "rust/**.lock"
-      - "rust/tests/**"
+      - "extendr/**.rs"
+      - "extendr/**.R"
+      - "extendr/**.toml"
+      - "extendr/**.lock"
+      - "extendr/tests/**"
   workflow_dispatch:
 
 # Cancel previous runs when new commits are pushed
