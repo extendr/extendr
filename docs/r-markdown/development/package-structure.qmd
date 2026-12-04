@@ -1,0 +1,155 @@
+---
+title: "Project Structure"
+description: "Learn about the files rextendr generates when scaffolding a Rust-powered R package"
+weight: 8
+---
+
+```{r}
+#| label: create-package
+#| include: false
+pkgpath <- file.path(tempdir(), "helloextendr")
+usethis::create_package(pkgpath, open = FALSE)
+```
+
+```{r}
+#| label: set-root-dir
+#| include: false
+knitr::opts_knit$set(root.dir = pkgpath)
+```
+
+```{r}
+#| label: use-extendr
+#| include: false
+rextendr::use_extendr()
+```
+
+A Rust-powered R package starts as an ordinary R package. Create one with
+`usethis::create_package()`, then add the extendr scaffolding with
+`rextendr::use_extendr()`:
+
+```r
+# setup R package
+usethis::create_package("helloextendr")
+
+# add extendr scaffolding
+rextendr::use_extendr()
+```
+
+The result is a directory structure that is fairly unique among R packages:
+
+```{r}
+#| label: dir-tree
+#| echo: false
+fs::dir_tree(all = TRUE)
+```
+
+That is a lot of new files, but you will only ever edit a couple of them. The
+rest fall into two groups: R code that is generated for you, and scaffolding
+that tells R how to build Rust. The following sections give a brief rundown of
+each.
+
+## DESCRIPTION
+
+First, note that `rextendr::use_extendr()` adds a few fields to your 
+`DESCRIPTION`:
+
+```{r}
+#| label: description
+#| echo: false
+#| results: asis
+cat(
+  "```{.text filename=\"DESCRIPTION\"}",
+  readLines("DESCRIPTION"),
+  "```",
+  sep = "\n"
+)
+```
+
+`SystemRequirements` tells users and CRAN that your package needs Cargo and
+`rustc` to build. The `rustc` version listed there is your package's minimum
+supported Rust version, which is checked every time the package is installed.
+See [CRAN's Rust versions](@/publishing/cran-msrv.md) for advice on choosing
+one. `Config/rextendr/version` records the version of rextendr used to
+scaffold the package, and `Depends` sets the minimum version of R that extendr
+supports.
+
+## Rust code
+
+Everything in `src/rust/` is a regular Rust crate. These are the files you will 
+spend your time in. Its manifest, `Cargo.toml`, declares the crate's name and 
+its dependencies, similar to the `Imports` and `Depends` fields in 
+`DESCRIPTION`. You can add dependencies with `rextendr::use_crate()` or, if you
+prefer a terminal, `cargo add`:
+
+```{r}
+#| label: manifest
+#| echo: false
+#| results: asis
+cat(
+  "```{.toml filename=\"src/rust/Cargo.toml\"}",
+  readLines("src/rust/Cargo.toml"),
+  "```",
+  sep = "\n"
+)
+```
+
+The crate's source lives in `src/rust/src/`, starting with `lib.rs`. The
+scaffolded version contains a simple `hello("world")` example, with the
+`extendr_module!` macro listing the functions exposed to R:
+
+```{r}
+#| label: lib-rs
+#| echo: false
+#| results: asis
+cat(
+  "```{.rust filename=\"src/rust/src/lib.rs\"}",
+  readLines("src/rust/src/lib.rs"),
+  "```",
+  sep = "\n"
+)
+```
+
+## R wrappers
+
+`R/extendr-wrappers.R` holds the R functions that call your Rust code via
+`.Call()`, one for each function listed in `extendr_module!`. It is regenerated
+every time you call `devtools::document()`, so it should never be edited by
+hand. Note how the Rust doc comments on `hello()` become its roxygen
+documentation:
+
+```{r}
+#| label: wrappers
+#| echo: false
+#| results: asis
+cat(
+  "```{.r filename=\"R/extendr-wrappers.R\"}",
+  readLines("R/extendr-wrappers.R"),
+  "```",
+  sep = "\n"
+)
+```
+
+## Build scaffolding
+
+The remaining files, the `configure` and `cleanup` scripts at the package root,
+the `Makevars.in` templates and `entrypoint.c` in `src/`, and the helper scripts
+in `tools/`, hand compilation off to Cargo when your package is installed. They
+are managed by rextendr and should never be edited by hand. The generated
+`Makevars`, Cargo's `target/` directory, and any vendored crates are kept out
+of git and the built package by entries in `.gitignore`, `src/.gitignore`, and
+`.Rbuildignore`. If you are curious how all of this works together, see the
+[{rextendr} Internals](@/contributing/06-rextendr-internals.md) page in the
+Contributing guide.
+
+## Next steps
+
+With the scaffolding in place, developing your package comes down to a simple
+loop:
+
+1.  Write Rust functions in `src/rust/src/` and list them in `extendr_module!`.
+2.  Run `devtools::document()` to compile the Rust code and regenerate the R
+    wrappers.
+3.  Run `devtools::load_all()` and call your functions from R.
+
+Try it with the `hello()`. You should be able to call `hello("world")` 
+and get a "Hello world!" reply.

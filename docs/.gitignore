@@ -1,0 +1,23 @@
+# rust
+target/
+debug/
+Cargo.lock
+**/*.rs.bk
+*.pdb
+
+# r
+.Rproj.user/
+*.Rproj
+
+# zola
+/public/
+/static/giallo-*.css
+
+# node / tailwind build
+/node_modules/
+/static/style.css
+
+# other
+/_miscellaneous/
+/.claude/
+/.agents/

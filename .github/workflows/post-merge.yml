@@ -5,11 +5,11 @@ on:
     branches:
       - main
     paths:
-      - "**.rs"
-      - "**.R"
-      - "**.toml"
-      - "**.lock"
-      - "tests/**"
+      - "rust/**.rs"
+      - "rust/**.R"
+      - "rust/**.toml"
+      - "rust/**.lock"
+      - "rust/tests/**"
   workflow_dispatch:
 
 # Cancel previous runs when new commits are pushed

@@ -1,0 +1,18 @@
+[package]
+name = "examples"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.65"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+name = "examples"
+
+[dependencies]
+extendr-api = { version = "0.9.0", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+
+[profile.release]
+lto = true
+codegen-units = 1

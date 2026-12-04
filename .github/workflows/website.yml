@@ -1,0 +1,56 @@
+name: Zola on GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "docs/**"
+      - ".github/workflows/website.yml"
+  schedule:
+    # Every Sunday at 1am UTC
+    - cron: '0 1 * * 0'
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: docs
+
+jobs:
+  build:
+    name: Publish site
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v6
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Install just and Zola
+        uses: taiki-e/install-action@v2
+        with:
+          tool: just, zola
+
+      - name: Build site
+        run: just build
+
+      # Served at https://extendr.rs/ from the root of the gh-pages branch of
+      # extendr/extendr.github.io. `clean: false` keeps the extendr/ and
+      # rextendr/ folders that docs.yml and rextendr-pkgdown.yaml deploy there.
+      - name: Deploy to GitHub pages 🚀
+        if: github.event_name != 'pull_request'
+        uses: JamesIves/github-pages-deploy-action@v4.5.0
+        with:
+          clean: false
+          branch: gh-pages
+          folder: docs/public
+          repository-name: extendr/extendr.github.io
+          token: ${{ secrets.PAGES_DEPLOY_TOKEN }}

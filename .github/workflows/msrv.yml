@@ -6,14 +6,14 @@ on:
     branches:
       - main
     paths:
-      - "**.rs"
-      - "**/Cargo.toml"
+      - "rust/**.rs"
+      - "rust/**/Cargo.toml"
   pull_request:
     branches:
       - main
     paths:
-      - "**.rs"
-      - "**/Cargo.toml"
+      - "rust/**.rs"
+      - "rust/**/Cargo.toml"
 
 permissions:
   contents: read
@@ -23,6 +23,7 @@ jobs:
     defaults:
       run:
         shell: pwsh
+        working-directory: rust
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -44,6 +45,8 @@ jobs:
       # Use caches for faster compilation
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
 
       - name: Setup sccache
         uses: mozilla-actions/sccache-action@v0.0.10

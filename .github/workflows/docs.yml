@@ -4,6 +4,11 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - "rextendr/**"
+      - ".github/workflows/rextendr-*.yaml"
+      - "docs/**"
+      - ".github/workflows/website.yml"
 
 jobs:
   docs:
@@ -14,16 +19,24 @@ jobs:
       - uses: actions/checkout@v6
       - name: Set up R
         uses: r-lib/actions/setup-r@v2
-        
+
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: nightly
       - name: Docs
+        working-directory: rust
         run: cargo doc --workspace --no-deps --document-private-items --features full-functionality
         env:
           RUSTDOCFLAGS: "--enable-index-page -Zunstable-options"
+      # Served at https://extendr.rs/extendr/ from the extendr/ folder on the
+      # gh-pages branch of extendr/extendr.github.io, next to the website and
+      # the rextendr site. `clean` only deletes files inside extendr/.
       - name: Deploy
-        uses: peaceiris/actions-gh-pages@v4
+        uses: JamesIves/github-pages-deploy-action@v4.5.0
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./target/doc
+          clean: true
+          branch: gh-pages
+          folder: rust/target/doc
+          target-folder: extendr
+          repository-name: extendr/extendr.github.io
+          token: ${{ secrets.PAGES_DEPLOY_TOKEN }}
