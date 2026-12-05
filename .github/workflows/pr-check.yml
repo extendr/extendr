@@ -5,11 +5,11 @@ on:
     branches:
       - main
     paths:
-      - "**.rs"
-      - "**.R"
-      - "**.toml"
-      - "**.lock"
-      - "tests/**"
+      - "extendr/**.rs"
+      - "extendr/**.R"
+      - "extendr/**.toml"
+      - "extendr/**.lock"
+      - "extendr/tests/**"
 
 # Cancel previous runs when new commits are pushed
 concurrency:
@@ -66,6 +66,9 @@ jobs:
   # Exercises extendr-ffi's no-R fallback, used by docs.rs and rust-analyzer
   build-no-r:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: extendr
     steps:
       - uses: actions/checkout@v6
 
@@ -78,6 +81,8 @@ jobs:
 
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: extendr
 
       - name: Clippy workspace without R
         run: cargo clippy --workspace --exclude extendr-engine --all-features -- -D warnings
