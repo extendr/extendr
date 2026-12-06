@@ -26,8 +26,8 @@ Description: Provides a framework for creating high-performance 'R'
     Additionally, it provides functions to compile and evaluate 'Rust'
     code directly from 'R' for interactive development.
 License: MIT + file LICENSE
-URL: https://extendr.rs/rextendr/, https://github.com/extendr/rextendr
-BugReports: https://github.com/extendr/rextendr/issues
+URL: https://extendr.rs, https://github.com/extendr
+BugReports: https://github.com/extendr/extendr/issues
 Depends:
     R (>= 4.2)
 Imports:
