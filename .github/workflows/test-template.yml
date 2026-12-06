@@ -169,7 +169,7 @@ jobs:
           working-directory: extendr/tests/extendrtests
           extra-packages: |
             any::rcmdcheck
-            github::extendr/rextendr
+            local::${{ github.workspace }}/rextendr
 
       # TODO: allow warnings on oldrel (cf., https://stat.ethz.ch/pipermail/r-package-devel/2023q2/009229.html)
       - name: Check R version
