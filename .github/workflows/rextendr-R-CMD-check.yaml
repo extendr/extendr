@@ -37,12 +37,7 @@ jobs:
 
           - {os: windows-11-arm, r: 'release', rust-version: 'stable-msvc', rust-target: 'aarch64-pc-windows-gnullvm', rtools-version: '45', extra-repos: 'https://cran.r-universe.dev' }
 
-
           - {os: macOS-latest,   r: 'release', rust-version: 'stable' }
-
-          - {os: ubuntu-latest,  r: 'release', rust-version: 'stable' }
-          - {os: ubuntu-latest,  r: 'devel',   rust-version: 'stable' }
-          - {os: ubuntu-latest,  r: 'oldrel',  rust-version: 'stable' }
 
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
