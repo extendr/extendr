@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block byline %}
+{% if "blog" in page.components %}
+<div class="mt-6 space-y-2 text-sm text-muted-foreground">
+    {% if page.authors %}
+    <p class="flex items-center">
+        <span class="iconify lucide--users mr-2"></span>
+        {{ page.authors | join(sep=", ") }}
+    </p>
+    {% endif %}
+    {% if page.date %}
+    <p class="flex items-center">
+        <span class="iconify lucide--calendar text-xs mr-2"></span>
+        {{ page.date | date(format="%b %-d, %Y") }}
+    </p>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock byline %}
+
+{% block content %}
+<div class="content">
+    {{ page.content | safe }}
+    {% if "blog" not in page.components %}
+    <nav class="mt-10 flex items-center justify-between text-sm">
+        <div>
+            {% if page.lower %}
+            <a href="{{ page.lower.permalink }}">← {{ page.lower.title }}</a>
+            {% endif %}
+        </div>
+        <div>
+            {% if page.higher %}
+            <a href="{{ page.higher.permalink }}">{{ page.higher.title }} →</a>
+            {% endif %}
+        </div>
+    </nav>
+    {% endif %}
+</div>
+{% endblock content %}
+
+{% block aside %}
+{% if page.toc %}
+<nav aria-label="On this page" class="sticky top-[var(--header-h,5rem)] py-4 [&_ul]:space-y-2 [&_ul]:my-2 [&_ul]:ml-2 [&_ul]:list-none [&_a]:inline-block [&_a]:pl-4 [&_a]:text-muted-foreground [&_a]:transition-colors [&_a]:hover:text-foreground">
+    <h4 class="font-medium uppercase">On this page</h4>
+    <ul class="py-2 border-l">
+        {% for h1 in page.toc %}
+        <li>
+            <a href="{{ h1.permalink | safe }}" class="toc-link">{{ h1.title }}</a>
+            {% if h1.children %}
+            <ul>
+                {% for h2 in h1.children %}
+                <li><a href="{{ h2.permalink | safe }}" class="toc-link">{{ h2.title }}</a></li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock aside %}

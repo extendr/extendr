@@ -1,0 +1,12 @@
+{
+    "name": "extendr-web",
+    "version": "1.0.0",
+    "description": "extendr Website",
+    "dependencies": {
+        "@iconify/json": "^2.2.448",
+        "@iconify/tailwind4": "^1.2.3",
+        "@tailwindcss/cli": "^4.2.0",
+        "basecoat-css": "^1.0.2",
+        "tailwindcss": "^4.2.0"
+    }
+}

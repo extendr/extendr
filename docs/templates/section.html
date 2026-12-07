@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block byline %}
+{% set date = now() | date(format="%Y-%m-%d") %}
+<p class="text-muted-foreground text-sm mt-4">
+    Last updated: <time datetime="{{ date }}" class="font-mono">{{ date }}</time>
+</p>
+{% endblock byline %}
+
+{% block content %}
+<div class="content">
+    {{ section.content | safe }}
+    {% if "blog" not in section.components %}
+    {% set next_page = false %}
+    {% if section.pages | length > 0 %}
+    {% set next_page = section.pages | first %}
+    {% elif section.subsections | length > 0 %}
+    {% set first_sub = get_section(path=section.subsections | first) %}
+    {% if first_sub.pages | length > 0 %}
+    {% set next_page = first_sub.pages | first %}
+    {% endif %}
+    {% endif %}
+    {% if next_page %}
+    <nav class="mt-10 flex justify-end text-sm">
+        <a href="{{ next_page.permalink }}">{{ next_page.title }} →</a>
+    </nav>
+    {% endif %}
+    {% endif %}
+</div>
+{% endblock content %}

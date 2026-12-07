@@ -1,0 +1,62 @@
+Package: rextendr
+Title: Build 'Rust' Powered 'R' Packages
+Version: 0.5.0
+Authors@R: c(
+    person("Claus O.", "Wilke", , "wilke@austin.utexas.edu", role = "aut",
+           comment = c(ORCID = "0000-0002-7470-9261")),
+    person("Andy", "Thomason", , "andy@andythomason.com", role = "aut"),
+    person("Mossa M.", "Reimert", , "mossa@sund.ku.dk", role = "aut"),
+    person("Ilia", "Kosenkov", , "ilia.kosenkov@outlook.com", role = "aut",
+           comment = c(ORCID = "0000-0001-5563-7840")),
+    person("Malcolm", "Barrett", , "malcolmbarrett@gmail.com", role = "aut",
+           comment = c(ORCID = "0000-0003-0299-5825")),
+    person("Josiah", "Parry", , "josiah.parry@gmail.con", role = "aut",
+           comment = c(ORCID = "0000-0001-9910-865X")),
+    person("Kenneth", "Vernon", , "kenneth.b.vernon@gmail.com", role = c("aut", "cre"),
+           comment = c(ORCID = "0000-0003-0098-5092")),
+    person("Alberson", "Miranda", , "albersonmiranda@hotmail.com", role = "ctb",
+           comment = c(ORCID = "0000-0001-9252-4175"))
+  )
+Description: Provides a framework for creating high-performance 'R'
+    packages powered by the 'Rust' programming language using the
+    'extendr' Rust crate.  It offers 'usethis'-like functions to scaffold
+    and develop 'Rust' powered 'R' packages, including utilities for
+    publishing to CRAN, managing dependencies, configuring development
+    environments, and rendering 'Rust' code in 'knitr' documents.
+    Additionally, it provides functions to compile and evaluate 'Rust'
+    code directly from 'R' for interactive development.
+License: MIT + file LICENSE
+URL: https://extendr.rs, https://github.com/extendr
+BugReports: https://github.com/extendr/extendr/issues
+Depends:
+    R (>= 4.2)
+Imports:
+    brio,
+    cli,
+    desc,
+    glue (>= 1.7.0),
+    jsonlite,
+    lifecycle,
+    pkgbuild (>= 1.4.0),
+    processx,
+    rlang (>= 1.0.5),
+    rprojroot,
+    stringi,
+    vctrs,
+    usethis,
+    withr
+Suggests:
+    devtools,
+    knitr,
+    rcmdcheck,
+    rmarkdown,
+    testthat (>= 3.1.7)
+VignetteBuilder:
+    knitr
+Config/testthat/edition: 3
+Config/testthat/parallel: true
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+SystemRequirements: Rust 'cargo'; the crate 'libR-sys' must compile
+    without error
+Config/roxygen2/version: 8.1.0
