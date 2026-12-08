@@ -78,12 +78,16 @@ steps:
       R_PROFILE_USER: ${CI_WORKSPACE}/.crow/Rprofile.R
       # R compiles C and C++ through sccache too, as cargo does through RUSTC_WRAPPER.
       R_MAKEVARS_USER: ${CI_WORKSPACE}/.crow/Makevars
+      # The image has no en_US.UTF-8, and R CMD check warns when it falls back to it from an ASCII session.
+      LANG: C.UTF-8
+      # The incoming checks compare against CRAN itself, which cran.rpkgs.com does not mirror.
+      _R_CHECK_CRAN_INCOMING_: false
       PKG_SYSREQS: true
       REXTENDR_SKIP_DEV_TESTS: true
       R_REMOTES_NO_ERRORS_FROM_WARNINGS: true
       _R_CHECK_SYSTEM_CLOCK_: false
     commands:
-      - apt-get update -q && apt-get install -y -q just
+      - apt-get update -q && apt-get install -y -q just && apt-get install -y -q --no-install-recommends devscripts
       - if [ "$RUST_TOOLCHAIN" != stable ]; then rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal && rustup default "$RUST_TOOLCHAIN"; fi
       - curl -Ls https://github.com/r-lib/rig/releases/download/latest/rig-linux-$(uname -m)-latest.tar.gz | tar xz -C /usr/local
       - mkdir -p "$R_LIBS_USER"

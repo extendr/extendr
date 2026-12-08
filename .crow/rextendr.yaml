@@ -76,6 +76,10 @@ steps:
       R_PROFILE_USER: ${CI_WORKSPACE}/.crow/Rprofile.R
       # R compiles C and C++ through sccache too, as cargo does through RUSTC_WRAPPER.
       R_MAKEVARS_USER: ${CI_WORKSPACE}/.crow/Makevars
+      # The image has no en_US.UTF-8, and R CMD check warns when it falls back to it from an ASCII session.
+      LANG: C.UTF-8
+      # The incoming checks compare against CRAN itself, which cran.rpkgs.com does not mirror.
+      _R_CHECK_CRAN_INCOMING_: false
       PKG_SYSREQS: true
       R_KEEP_PKG_SOURCE: yes
       # TODO: Remove this when extendr/libR-sys issue is resolved
