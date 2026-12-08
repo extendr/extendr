@@ -72,6 +72,10 @@ steps:
       RUSTC_WRAPPER: sccache
       CARGO_HOME: ${CI_WORKSPACE}/.cache/cargo
       R_LIBS_USER: ${CI_WORKSPACE}/.cache/R
+      # Installs Linux binaries from cran.rpkgs.com, which picks them by the user agent this profile sets.
+      R_PROFILE_USER: ${CI_WORKSPACE}/.crow/Rprofile.R
+      # R compiles C and C++ through sccache too, as cargo does through RUSTC_WRAPPER.
+      R_MAKEVARS_USER: ${CI_WORKSPACE}/.crow/Makevars
       PKG_SYSREQS: true
       R_KEEP_PKG_SOURCE: yes
       # TODO: Remove this when extendr/libR-sys issue is resolved
