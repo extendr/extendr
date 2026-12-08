@@ -1,134 +1,70 @@
-# `extendr` - A safe and user friendly R extension interface using Rust
+<div align="center">
+<img alt="extendr banner" src="docs/static/images/r-and-happy-ferris-overlap.svg" width="400">
 
-[![Github Actions Build Status](https://github.com/extendr/extendr/workflows/Tests/badge.svg)](https://github.com/extendr/extendr/actions)
+# **extendr**: build blazingly fast R packages with Rust!
+
+[![rust test](https://img.shields.io/github/actions/workflow/status/extendr/extendr/post-merge.yml?branch=main&label=Rust%20tests&logo=github)](https://github.com/extendr/extendr/actions/workflows/post-merge.yml)
 [![Crates.io](https://img.shields.io/crates/v/extendr-api.svg)](https://crates.io/crates/extendr-api)
-[![Documentation](https://docs.rs/extendr-api/badge.svg)](https://docs.rs/extendr-api)
+[![Documentation](https://img.shields.io/docsrs/extendr-api/latest?label=Rust%20docs)](https://docs.rs/extendr-api)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![DOI](https://joss.theoj.org/papers/10.21105/joss.06394/status.svg)](https://doi.org/10.21105/joss.06394)
+[![CRAN status](https://www.r-pkg.org/badges/version/rextendr)](https://CRAN.R-project.org/package=rextendr)
+[![rextendr status badge](https://extendr.r-universe.dev/badges/rextendr)](https://extendr.r-universe.dev/rextendr)
+[![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
+[![R build status](https://github.com/extendr/rextendr/workflows/R-CMD-check/badge.svg)](https://github.com/extendr/rextendr/actions)
+</div>
 
-[![Logo](https://github.com/extendr/extendr/raw/main/extendr-logo-256.png)](https://github.com/extendr/extendr/raw/main/extendr-logo-256.png)
+## Usage
 
-## Welcome
+With extendr, you can write Rust code like this:
 
-extendR is a suite of software packages, see the website [extendR](https://extendr.github.io/) for an overview.
-
-This repository is for the rust crates that are part of extendR,
-see also [`{rextendr}`](https://extendr.github.io/rextendr/) for the R-package that facilitates using extendR.
-
-A complete user guide detailing how to use extendR is [available here](https://extendr.github.io/user-guide/).
-
-The main crate `extendr-api` is published on [crates.io](https://crates.io/crates/extendr-api).
-
-## Getting started
-
-There are many ways to use extendR from R. In an interactive R session one may
-use [`rextendr::rust_function` and friends](https://extendr.github.io/rextendr/reference/rust_source.html)
-to quickly prototype Rust code.
-
-In an R package context, one may use [`rextendr::use_extendr()`](https://extendr.github.io/rextendr/reference/use_extendr.html) to setup a Rust powered R-package. See also [vignette on R-packages](https://extendr.github.io/rextendr/articles/package.html).
-
-It is also possible to inline Rust code in `RMarkdown`/`knitr`, see [vignette on extendr `knitr-engine`](https://extendr.github.io/rextendr/articles/rmarkdown.html).
-
-See [rextendr](https://extendr.github.io/rextendr/) package for more information
-on the available functionality from an R session.
-
-## Overview
-
-It is intended to be easier to use than the C interface and
-Rcpp as Rust gives type safety and freedom from segfaults.
-
-The following code illustrates a simple structure trait
-which is written in Rust. The data is defined in the `struct`
-declaration and the methods in the `impl`.
-
-```rust
+``` rust
 use extendr_api::prelude::*;
 
 #[extendr]
-struct Person {
-    pub name: String,
+fn hello(name: String) -> String {
+    format!("Hello {name}!")
 }
 
-#[extendr]
-impl Person {
-    fn new() -> Self {
-        Self { name: "".to_string() }
-    }
-
-    fn set_name(&mut self, name: &str) {
-        self.name = name.to_string();
-    }
-
-    fn name(&self) -> &str {
-        self.name.as_str()
-    }
-}
-
-#[extendr]
-fn aux_func() {
-}
-
-
-// Macro to generate exports
 extendr_module! {
-    mod classes;
-    impl Person;
-    fn aux_func;
+    mod helloextendr;
+    fn hello;
 }
 ```
 
-The `#[extendr]` attribute causes the compiler to generate
-wrapper and registration functions for R which are called
-when the package is loaded.
+and then in R you can call it like this:
 
-The `extendr_module!` macro lists the module name and exported functions
-and interfaces.
-
-This library aims to provide an interface that will be familiar to
-first-time users of Rust or indeed any compiled language.
-
-## Goals of the project
-
-Instead of wrapping R objects, we convert to Rust native objects
-on entry to a function. This makes the wrapped code clean and dependency
-free. The ultimate goal is to allow the wrapping of existing
-Rust libraries without markup, but in the meantime, the markup
-is as light as possible.
-
-```rust
-#[extendr]
-pub fn my_sum(v: &[f64]) -> f64 {
-    v.iter().sum()
-}
+``` r
+hello("world")
+#> [1] "Hello world!"
 ```
 
-You can interact in more detail with R objects using the `Robj`
-type which wraps the native R object type. This supports a large
-subset of the R internals functions, but wrapped to prevent
-accidental segfaults and failures.
+## Get started
+
+For a complete example of an R package from start to finish, see the [heck example](https://extendr.rs/example/). 
+
+For software setup, see the [installation guide](https://extendr.rs/installation/).
+
+## Documentation
+
+Want to learn more? See our [official documentation](https://extendr.rs/).
+
+## Support
+
+Having trouble? Get help in our official [Discord channel](https://discord.gg/7hmApuc) 
+or in our [Github Discussions](https://github.com/extendr/extendr/discussions).
+If you find a bug, submit an [issue](https://github.com/extendr/extendr/issues).
 
 ## Contributing
 
-We are happy about any contributions!
+Want to chip in? **New contributors are always welcome!** Check out our 
+[Contributor Guide](https://extendr.rs/contributing/) for how to get started. Or 
+come join us on [Discord](https://discord.gg/7hmApuc) to meet other maintainers.
 
-To get started you can take a look at our [Github issues](https://github.com/extendr/extendr/issues).
+As a heads-up, you will probably want to install the `just` command runner from
+<https://github.com/casey/just> (or `cargo install just`). You can see available 
+recipes in this repository by calling `just --list` or `just` with no arguments.
 
-You can also get in contact via our [Discord server](https://discord.gg/7hmApuc)!
-
-### Development
-
-The documentation for the latest development version of `extendr-api` is available here:
-<https://extendr.github.io/extendr/extendr_api/>
-
-### Developer tools
-
-Install `just` from
-<https://github.com/casey/just> (or `cargo install just`) and run `just --list`
-to see all available recipes. Key ones:
-
-- `just fmt-check` / `just fmt`: check or apply Rust formatting across the workspace and `tests/extendrtests/src/rust`.
-- `just r-cmd-check [ERROR_ON=warning|error] [CHECK_DIR=…]`: run R CMD check for `{extendrtests}`.
-- `just doc` / `just doc-check`: build docs (full-functionality, nightly) with or without dependencies.
-- `just msrv [FEATURES=…]`: verify the Minimum Supported Rust Version.
-- `just devtools-test [FILTER=…] [SNAPSHOT=1]`: run `devtools::test()` for `{extendrtests}` and optionally accept snapshots.
-- `just document`: regenerate wrappers for `{extendrtests}` via `rextendr::document()`.
+Please also note that this project is released with a [Contributor Code of
+Conduct](https://github.com/extendr/extendr/blob/main/CODE-OF-CONDUCT.md).
+By participating in this project you agree to abide by its terms.
