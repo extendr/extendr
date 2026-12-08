@@ -93,5 +93,5 @@ steps:
       - if [ "$CI_PIPELINE_EVENT" = pull_request ]; then export SCCACHE_MULTILEVEL_CHAIN=webdav,disk; fi
       - sccache --zero-stats
       - cd extendr
-      - just msrv FEATURES=full-functionality
+      - just msrv full-functionality
       - sccache --show-stats
