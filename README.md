@@ -18,7 +18,7 @@
 
 With extendr, you can write Rust code like this:
 
-``` rust
+```rust
 use extendr_api::prelude::*;
 
 #[extendr]
