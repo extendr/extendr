@@ -5,6 +5,7 @@ when:
         - 'extendr/**/*.rs'
         - 'extendr/**/Cargo.toml'
         - '.crow/msrv.yaml'
+        - '.crow/msrv.Cargo.lock'
   - event: push
     branch:
       - ${CI_REPO_DEFAULT_BRANCH}

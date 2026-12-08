@@ -3,9 +3,16 @@ when:
   - event: pull_request
     path:
       include: &extendr_paths
-        - 'extendr/**'
+        - 'extendr/**/*.rs'
+        - 'extendr/**/Cargo.toml'
+        - 'extendr/justfile'
+        - 'extendr/tests/extendrtests/**/*.R'
+        - 'extendr/tests/extendrtests/src/**'
+        - 'extendr/tests/extendrtests/NAMESPACE'
+        - 'extendr/tests/extendrtests/DESCRIPTION'
+        - 'extendr/tests/extendrtests/configure'
+        - 'extendr/tests/extendrtests/cleanup'
         - '.crow/test.yaml'
-      exclude: &doc_paths ['**/*.md']
   # A squash-merged PR already ran this, and GitHub ends its subject with `(#<number>)`.
   - event: push
     branch:
@@ -13,7 +20,6 @@ when:
     evaluate: 'not (CI_COMMIT_MESSAGE matches "^.*[(]#[0-9]+[)]")'
     path:
       include: *extendr_paths
-      exclude: *doc_paths
   # Two PRs that each passed can still break main together, because a PR need not be up to date.
   - event: cron
     cron: 'nightly checks'

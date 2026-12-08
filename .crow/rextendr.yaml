@@ -3,7 +3,11 @@ when:
   - event: pull_request
     path:
       include: &rextendr_paths
-        - 'rextendr/**'
+        - 'rextendr/**/*.R'
+        - 'rextendr/**/*.qmd'
+        - 'rextendr/src/**'
+        - 'rextendr/NAMESPACE'
+        - 'rextendr/DESCRIPTION'
         - '.crow/rextendr.yaml'
   # A squash-merged PR already ran this, and GitHub ends its subject with `(#<number>)`.
   - event: push

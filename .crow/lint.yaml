@@ -2,8 +2,9 @@ when:
   - event: pull_request
     path:
       include: &lint_paths
-        - 'extendr/**'
-        - 'rextendr/**'
+        - 'extendr/**/*.rs'
+        - 'extendr/**/Cargo.toml'
+        - 'rextendr/**/*.R'
         - '.crow/lint.yaml'
   # A squash-merged PR already ran this, and GitHub ends its subject with `(#<number>)`.
   - event: push
@@ -35,7 +36,8 @@ steps:
       - event: [push, cron]
         path:
           include: &extendr_paths
-            - 'extendr/**'
+            - 'extendr/**/*.rs'
+            - 'extendr/**/Cargo.toml'
             - '.crow/lint.yaml'
     settings:
       webdav-endpoint: http://sccache-webdav-rw:8080
@@ -99,7 +101,7 @@ steps:
     when:
       - path:
           include: &rextendr_paths
-            - 'rextendr/**'
+            - 'rextendr/**/*.R'
             - '.crow/lint.yaml'
     commands:
       - apt-get update -q && apt-get install -y -q curl ca-certificates xz-utils
