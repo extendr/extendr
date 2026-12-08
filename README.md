@@ -65,6 +65,6 @@ As a heads-up, you will probably want to install the `just` command runner from
 <https://github.com/casey/just> (or `cargo install just`). You can see available 
 recipes in this repository by calling `just --list` or `just` with no arguments.
 
-Please also note that this project is released with a [Contributor Code of
+Please also note that this project is published with a [Contributor Code of
 Conduct](https://github.com/extendr/extendr/blob/main/CODE-OF-CONDUCT.md).
 By participating in this project you agree to abide by its terms.
