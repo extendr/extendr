@@ -82,7 +82,9 @@ steps:
       - apt-get update -q && apt-get install -y -q pandoc tidy qpdf
       - curl -Ls https://github.com/r-lib/rig/releases/download/latest/rig-linux-$(uname -m)-latest.tar.gz | tar xz -C /usr/local
       - mkdir -p "$R_LIBS_USER"
-      - rig add "$R_VERSION"
+      # rig installs pak into its own user library whatever R_LIBS_USER says, so pak goes into R_LIBS_USER here, where the steps and the cache look.
+      - rig add --without-pak "$R_VERSION"
+      - Rscript -e 'if (!requireNamespace("pak", quietly = TRUE)) install.packages("pak", lib = Sys.getenv("R_LIBS_USER"), repos = sprintf("https://r-lib.github.io/p/pak/stable/%s/%s/%s", .Platform[["pkgType"]], R.Version()[["os"]], R.Version()[["arch"]]))'
       - export PATH="$CARGO_HOME/bin:$CI_WORKSPACE/.sccache-cache:$PATH"
       - . ./.sccache
       - if [ "$CI_PIPELINE_EVENT" = pull_request ]; then export SCCACHE_MULTILEVEL_CHAIN=webdav,disk; fi
