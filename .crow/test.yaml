@@ -80,8 +80,8 @@ steps:
     commands:
       - apt-get update -q && apt-get install -y -q just
       - curl -Ls https://github.com/r-lib/rig/releases/download/latest/rig-linux-$(uname -m)-latest.tar.gz | tar xz -C /usr/local
-      - rig add "$R_VERSION"
       - mkdir -p "$R_LIBS_USER"
+      - rig add "$R_VERSION"
       - export LD_LIBRARY_PATH="$(R RHOME)/lib"
       - export PATH="$CI_WORKSPACE/.sccache-cache:$PATH"
       - . ./.sccache

@@ -81,8 +81,8 @@ steps:
       # The check fails on notes, so it needs the tools R CMD check looks for: pandoc for vignettes, tidy for HTML validation and qpdf.
       - apt-get update -q && apt-get install -y -q pandoc tidy qpdf
       - curl -Ls https://github.com/r-lib/rig/releases/download/latest/rig-linux-$(uname -m)-latest.tar.gz | tar xz -C /usr/local
-      - rig add "$R_VERSION"
       - mkdir -p "$R_LIBS_USER"
+      - rig add "$R_VERSION"
       - export PATH="$CARGO_HOME/bin:$CI_WORKSPACE/.sccache-cache:$PATH"
       - . ./.sccache
       - if [ "$CI_PIPELINE_EVENT" = pull_request ]; then export SCCACHE_MULTILEVEL_CHAIN=webdav,disk; fi
