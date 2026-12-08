@@ -72,7 +72,9 @@ steps:
       - command -v cargo-binstall || curl -L --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/cargo-bins/cargo-binstall/main/install-from-binstall-release.sh | bash
       - cargo binstall -y cargo-msrv
       - cd extendr
-      - just msrv
+      # The lockfile was resolved for the MSRV, so the check never picks up a dependency that needs a newer Rust.
+      - cp ../.crow/msrv.Cargo.lock Cargo.lock
+      - cargo msrv --path extendr-api verify -- cargo check --locked
       - sccache --show-stats
 
   # GitHub Actions allowed this one to fail too, since some optional dependencies need a newer Rust.
@@ -93,5 +95,6 @@ steps:
       - if [ "$CI_PIPELINE_EVENT" = pull_request ]; then export SCCACHE_MULTILEVEL_CHAIN=webdav,disk; fi
       - sccache --zero-stats
       - cd extendr
-      - just msrv full-functionality
+      - cp ../.crow/msrv.Cargo.lock Cargo.lock
+      - cargo msrv --path extendr-api verify -- cargo check --locked --features full-functionality
       - sccache --show-stats
