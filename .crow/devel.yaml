@@ -6,14 +6,20 @@ when:
       - ${CI_REPO_DEFAULT_BRANCH}
     path:
       include: &extendr_paths
-        - 'extendr/**'
+        - 'extendr/**/*.rs'
+        - 'extendr/**/Cargo.toml'
+        - 'extendr/justfile'
+        - 'extendr/tests/extendrtests/**/*.R'
+        - 'extendr/tests/extendrtests/src/**'
+        - 'extendr/tests/extendrtests/NAMESPACE'
+        - 'extendr/tests/extendrtests/DESCRIPTION'
+        - 'extendr/tests/extendrtests/configure'
+        - 'extendr/tests/extendrtests/cleanup'
         - '.crow/devel.yaml'
-      exclude: &doc_paths ['**/*.md']
   - event: pull_request
     evaluate: 'CI_COMMIT_PULL_REQUEST_LABELS contains "r-devel"'
     path:
       include: *extendr_paths
-      exclude: *doc_paths
   - event: cron
     cron: 'nightly checks'
 
