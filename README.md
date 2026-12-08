@@ -34,7 +34,7 @@ extendr_module! {
 
 and then in R you can call it like this:
 
-``` r
+```r
 hello("world")
 #> [1] "Hello world!"
 ```
