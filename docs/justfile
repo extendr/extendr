@@ -62,6 +62,6 @@ r-api:
     Rscript r-markdown/_scripts/rextendr.R
     @echo "Successfully converted rextendr documentation to qmd."
 
-# Render page, folder or project in r-markdown/ (ignores r-markdown/blog/ when rendering project)
+# Render page, folder or project in r-markdown/ (ignores files in blog/ unless specified explicitly)
 render path=".":
     Rscript r-markdown/_scripts/knitr.R {{ path }}

@@ -1,9 +1,14 @@
 path <- commandArgs(trailingOnly = TRUE)[1]
 
-files <- if (path == ".") {
-  out <- list.files("r-markdown", pattern = "\\.qmd$", recursive = TRUE)
+files <- if (basename(path) == ".") {
+  src <- file.path("r-markdown", path)
+  out <- list.files(src, pattern = "\\.qmd$", recursive = TRUE)
+  out <- sub("^\\./", "", file.path(dirname(path), out))
   # do not re-render blog posts unless they are passed explicitly in path
-  out[!grepl("^blog/.+/", out)]
+  if (!grepl("blog/", path, fixed = TRUE)) {
+    out <- out[!grepl("blog/", out, fixed = TRUE)]
+  }
+  out
 } else {
   path
 }
