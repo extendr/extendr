@@ -1,18 +1,23 @@
 path <- commandArgs(trailingOnly = TRUE)[1]
 
-files <- if (basename(path) == ".") {
-  src <- file.path("r-markdown", path)
-  out <- list.files(src, pattern = "\\.qmd$", recursive = TRUE)
-  out <- sub("^\\./", "", file.path(dirname(path), out))
-  # do not re-render blog posts unless they are passed explicitly in path
-  if (!grepl("blog/", path, fixed = TRUE)) {
-    out <- out[!grepl("blog/", out, fixed = TRUE)]
+# select files -----------------------------------------------------------
+src <- file.path("r-markdown", path)
+if (!file.exists(src)) {
+  stop("Path not found: ", src, call. = FALSE)
+}
+
+files <- if (dir.exists(src)) {
+  out <- file.path(src, list.files(src, pattern = "\\.qmd$", recursive = TRUE))
+  # only render blog posts when path is a blog post folder
+  if (!grepl("^blog/[^./]", path)) {
+    out <- out[!grepl("blog/.+/", out)]
   }
   out
 } else {
-  path
+  src
 }
 
+# setup knitr ------------------------------------------------------------
 library(rextendr)
 
 set_rust_chunks <- function(package, file, roxygen = FALSE) {
@@ -60,8 +65,9 @@ knitr::opts_chunk$set(
 
 options(knitr.progress.simple = TRUE)
 
+# render -----------------------------------------------------------------
 for (file in files) {
-  output <- xfun::with_ext(file.path("content", file), "md")
+  output <- xfun::with_ext(sub("^r-markdown", "content", file), "md")
   dir.create(dirname(output), recursive = TRUE, showWarnings = FALSE)
-  knitr::knit(file.path("r-markdown", file), output, envir = new.env())
+  knitr::knit(file, output, envir = new.env())
 }
