@@ -22,7 +22,7 @@
 {% block content %}
 <div class="content">
     {{ page.content | safe }}
-    {% if "blog" not in page.components %}
+    {% if "blog" not in page.components and "rextendr" not in page.components %}
     <nav class="mt-10 flex items-center justify-between text-sm">
         <div>
             {% if page.lower %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div id="rextendr-api" class="content">
+    <dl class="flex flex-col gap-y-5">
+        {% for page in section.pages %}
+        <div>
+            <dt class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                {% for fn in page.extra.functions %}
+                <code><a href="{{ page.permalink | safe }}">{{ fn }}()</a></code>
+                {% endfor %}
+                {% if page.extra.lifecycle %}
+                <span class="badge" data-variant="outline">{{ page.extra.lifecycle }}</span>
+                {% endif %}
+            </dt>
+            <dd class="mt-1 mb-0 ml-6">{{ page.title }}</dd>
+        </div>
+        {% endfor %}
+    </dl>
+</div>
+{% endblock content %}
