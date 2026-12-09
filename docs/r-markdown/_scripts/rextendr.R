@@ -58,6 +58,14 @@ for (i in seq_len(nrow(index))) {
     perl = TRUE
   )
 
+  # point cross-references at zola internal links
+  body <- gsub(
+    "\\]\\(([\\w.-]+)\\.qmd",
+    "](@/rextendr/\\1.md",
+    body,
+    perl = TRUE
+  )
+
   # for argument section, convert unordered list to definition list
   j <- grep("- - Argument", body)[1]
   if (!is.na(j)) {
@@ -72,16 +80,6 @@ for (i in seq_len(nrow(index))) {
   )
   body <- sub("^:::$", "</div>", body)
   body <- sub(" header-rows=\"1\"", "", body)
-
-  # attach rextendr for running examples
-  body <- c(
-    "```{r}",
-    "#| include: false",
-    "library(rextendr)",
-    "```",
-    "",
-    body
-  )
 
   writeLines(c(header, body), fn)
 }
