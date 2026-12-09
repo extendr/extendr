@@ -7,11 +7,6 @@ extra:
   sources: [R/use_msrv.R]
 ---
 
-```{r}
-#| include: false
-library(rextendr)
-```
-
 `use_msrv()` sets the minimum supported rust version for your R package. 
 
 ## Usage

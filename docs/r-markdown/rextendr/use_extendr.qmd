@@ -7,11 +7,6 @@ extra:
   sources: [R/use_extendr.R]
 ---
 
-```{r}
-#| include: false
-library(rextendr)
-```
-
  Create the scaffolding needed to add Rust extendr code to an R package. `use_extendr()` adds a small Rust library with a single Rust function that returns the string `"Hello name!"`. It also adds wrapper code so this Rust function can be called from R with `hello(name = "world")`. 
 
 ## Usage

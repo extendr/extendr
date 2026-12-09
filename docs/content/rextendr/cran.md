@@ -17,7 +17,7 @@ extra:
 - The package is compiled offline 
 - the `DESCRIPTION` file's `SystemRequirements` field contains `Cargo (Rust's package manager), rustc`
 
-The extendr templates handle all of this _except_ vendoring dependencies. This must be done prior to publication using [`vendor_crates()`](vendor_crates.qmd).
+The extendr templates handle all of this _except_ vendoring dependencies. This must be done prior to publication using [`vendor_crates()`](@/rextendr/vendor_crates.md).
 
 In addition, it is important to make sure that CRAN maintainers are aware that the package they are checking contains Rust code. Depending on which and how many crates are used as a dependencies the `vendor.tar.xz` will be larger than a few megabytes. If a built package is larger than 5mbs CRAN may reject the submission.
 

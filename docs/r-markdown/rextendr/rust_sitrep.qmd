@@ -7,11 +7,6 @@ extra:
   sources: [R/rust_sitrep.R]
 ---
 
-```{r}
-#| include: false
-library(rextendr)
-```
-
  Prints out a detailed report on the state of Rust infrastructure on the host machine. 
 
 ## Usage

@@ -8,11 +8,6 @@ extra:
   lifecycle: deprecated
 ---
 
-```{r}
-#| include: false
-library(rextendr)
-```
-
 [![[Deprecated]](../images/lifecycle-deprecated.svg)](https://lifecycle.r-lib.org/articles/stages.html#deprecated)
 
 This function is deprecated because we now rely on a small Rust binary to generate wrappers, which is called during the package build process. 
@@ -57,4 +52,4 @@ register_extendr(path = ".", quiet = FALSE, force = FALSE, compile = NA)
 
 ## See Also
 
-[`document()`](document.qmd)
+[`document()`](@/rextendr/document.md)

@@ -51,4 +51,4 @@ register_extendr(path = ".", quiet = FALSE, force = FALSE, compile = NA)
 
 ## See Also
 
-[`document()`](document.qmd)
+[`document()`](@/rextendr/document.md)

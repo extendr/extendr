@@ -7,12 +7,7 @@ extra:
   sources: [R/source.R]
 ---
 
-```{r}
-#| include: false
-library(rextendr)
-```
-
-[`rust_source()`](rust_source.qmd) compiles and loads a single Rust file for use in R. [`rust_function()`](rust_source.qmd) compiles and loads a single Rust function for use in R. [`extendr_options()`](rust_source.qmd) is a helper function to make it easier to pass additional options when sourcing Rust code. It also proivdes defaults for each option and does additional type checking. 
+[`rust_source()`](@/rextendr/rust_source.md) compiles and loads a single Rust file for use in R. [`rust_function()`](@/rextendr/rust_source.md) compiles and loads a single Rust function for use in R. [`extendr_options()`](@/rextendr/rust_source.md) is a helper function to make it easier to pass additional options when sourcing Rust code. It also proivdes defaults for each option and does additional type checking. 
 
 ## Usage
 
@@ -86,7 +81,7 @@ print(x, ...)
 :   A list of extendr function options that are inserted into the `#[extendr(...)]` attribute
 
 `cache_build`
-:   logical scalar, whether builds should be cached between calls to [`rust_source()`](rust_source.qmd).
+:   logical scalar, whether builds should be cached between calls to [`rust_source()`](@/rextendr/rust_source.md).
 
 `dependencies`
 :   character vector, dependencies to be added to `Cargo.toml`.

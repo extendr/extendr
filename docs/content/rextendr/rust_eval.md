@@ -26,7 +26,7 @@ rust_eval(code, env = parent.frame(), ...)
 :   The R environment in which the Rust code will be evaluated.
 
 `...`
-:   Other parameters handed off to [`rust_function()`](rust_source.qmd).
+:   Other parameters handed off to [`rust_function()`](@/rextendr/rust_source.md).
 
 </div>
 

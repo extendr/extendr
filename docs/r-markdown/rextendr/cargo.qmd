@@ -7,11 +7,6 @@ extra:
   sources: [R/run-cargo.R]
 ---
 
-```{r}
-#| include: false
-library(rextendr)
-```
-
  Call the `cargo` command line tool from R. This function delegates to `processx::run("cargo")` enabling calls such as `cargo("test")` or `cargo("check")`. 
 
 ## Usage

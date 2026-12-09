@@ -7,11 +7,6 @@ extra:
   sources: [R/use_crate.R]
 ---
 
-```{r}
-#| include: false
-library(rextendr)
-```
-
  Analogous to `usethis::use_package()` but for crate dependencies. 
 
 ## Usage

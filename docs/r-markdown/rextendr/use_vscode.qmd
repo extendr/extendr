@@ -7,11 +7,6 @@ extra:
   sources: [R/use_vscode.R]
 ---
 
-```{r}
-#| include: false
-library(rextendr)
-```
-
  This creates a `.vscode` folder (if needed) and populates it with a `settings.json` template. If already exists, it will be updated to include the `rust-analyzer.linkedProjects` setting. 
 
 ## Usage

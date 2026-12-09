@@ -7,11 +7,6 @@ extra:
   sources: [R/update_scaffold.R]
 ---
 
-```{r}
-#| include: false
-library(rextendr)
-```
-
  When a new version of extendr or rextendr is released, this function updates relevant scaffolding files to the new specification. 
 
 ## Usage

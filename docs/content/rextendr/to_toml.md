@@ -7,7 +7,7 @@ extra:
   sources: [R/toml_serialization.R]
 ---
 
-[`to_toml()`](to_toml.qmd) can be used to build `Cargo.toml`. The cargo manifest can be represented in terms of R objects, allowing limited validation and syntax verification. This function converts manifests written using R objects into toml representation, applying basic formatting, which is ideal for generating cargo manifests at runtime. 
+[`to_toml()`](@/rextendr/to_toml.md) can be used to build `Cargo.toml`. The cargo manifest can be represented in terms of R objects, allowing limited validation and syntax verification. This function converts manifests written using R objects into toml representation, applying basic formatting, which is ideal for generating cargo manifests at runtime. 
 
 ## Usage
 

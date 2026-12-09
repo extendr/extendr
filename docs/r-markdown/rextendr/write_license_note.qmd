@@ -8,11 +8,6 @@ extra:
   lifecycle: experimental
 ---
 
-```{r}
-#| include: false
-library(rextendr)
-```
-
 [![[Experimental]](../images/lifecycle-experimental.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 
 ## Usage

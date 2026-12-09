@@ -7,11 +7,6 @@ extra:
   sources: [R/badge.R]
 ---
 
-```{r}
-#| include: false
-library(rextendr)
-```
-
  Add the version of extendr being used by an R package to its README. 
 
 ## Usage

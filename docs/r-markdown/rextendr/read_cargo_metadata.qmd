@@ -7,11 +7,6 @@ extra:
   sources: [R/read_cargo_metadata.R]
 ---
 
-```{r}
-#| include: false
-library(rextendr)
-```
-
  Retrieve metadata for packages and workspaces 
 
 ## Usage

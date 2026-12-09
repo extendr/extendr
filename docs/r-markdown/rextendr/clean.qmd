@@ -7,11 +7,6 @@ extra:
   sources: [R/clean.R]
 ---
 
-```{r}
-#| include: false
-library(rextendr)
-```
-
  Removes Rust binaries (such as `.dll`/`.so` libraries), C wrapper object files, invokes `cargo clean` to reset cargo target directory (found by default at `pkg_root/src/rust/target/`). Useful when Rust code should be recompiled from scratch. 
 
 ## Usage
