@@ -17,9 +17,8 @@ following R tools are needed.
     help pages and `NAMESPACE` from inline comments
 -   **[testthat](https://testthat.r-lib.org/)** — an R package for unit 
     testing, including snapshot tests
--   **[knitr](https://yihui.org/knitr/)** and 
-    **[rmarkdown](https://rmarkdown.rstudio.com/)** — R packages that build the 
-    vignettes and run the `extendr` knitr engine tests
+-   **[knitr](https://yihui.org/knitr/)** — R packages that runs the `extendr` 
+    knitr engine tests
 -   **[air](https://posit-dev.github.io/air/)** — an R code formatter
 -   **[jarl](https://jarl.etiennebacher.com/)** — an R linter
 
