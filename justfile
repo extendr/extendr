@@ -7,7 +7,7 @@ mod rextendr
 mod docs
 
 # Regenerate Rd files in rextendr/ and rebuild its reference pages in docs/
-rdocs:
+doc-r:
     just rextendr document
-    just docs rdocs
+    just docs rd2qmd
     just docs render rextendr

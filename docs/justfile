@@ -58,7 +58,7 @@ post title:
     Rscript r-markdown/_scripts/post.R {{ title }}
 
 # Convert rextendr Rd files to qmd pages at r-markdown/rextendr/
-rdocs:
+rd2qmd:
     Rscript r-markdown/_scripts/rextendr.R
     @echo "Successfully converted rextendr documentation to qmd."
 
