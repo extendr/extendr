@@ -12,9 +12,9 @@ See \code{\link[=rust_source]{rust_source()}} for details.
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://extendr.rs/rextendr/}
-  \item \url{https://github.com/extendr/rextendr}
-  \item Report bugs at \url{https://github.com/extendr/rextendr/issues}
+  \item \url{https://extendr.rs}
+  \item \url{https://github.com/extendr}
+  \item Report bugs at \url{https://github.com/extendr/extendr/issues}
 }
 
 }

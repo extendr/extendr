@@ -31,7 +31,7 @@ several chunks, for example defining helper functions in one chunk
 (typically with \code{eval = FALSE}) and calling them in another. Unlike
 knitr's \code{ref.label} option, which shows the reused code in the rendered
 document, \code{preamble} adds the code to the compile unit without displaying
-it. See \code{vignette("rmarkdown", package = "rextendr")} for an example.
+it.
 \item \code{engine.opts}: A list of arguments passed to \code{\link[=rust_eval]{rust_eval()}} (for \code{extendr})
 or \code{\link[=rust_source]{rust_source()}} (for \code{extendrsrc}), e.g.
 \code{engine.opts = list(dependencies = list(rand = "0.8"))}. The \code{env} argument

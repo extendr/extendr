@@ -14,6 +14,7 @@ ignored_content = [
 
 [markdown]
 smart_punctuation = true
+definition_list = true
 insert_anchor_links = "none"
 
 [markdown.highlighting]
@@ -30,7 +31,6 @@ github = "https://github.com/extendr/extendr"
 discord = "https://discord.gg/7hmApuc"
 awesome = "https://github.com/extendr/awesome-extendr"
 extendr = "https://extendr.rs/extendr/"
-rextendr = "https://extendr.rs/rextendr/"
 
 [extra.version]
 r = "4.5"

@@ -22,7 +22,7 @@
 {% block content %}
 <div class="content">
     {{ page.content | safe }}
-    {% if "blog" not in page.components %}
+    {% if "blog" not in page.components and "rextendr" not in page.components %}
     <nav class="mt-10 flex items-center justify-between text-sm">
         <div>
             {% if page.lower %}
@@ -41,7 +41,8 @@
 
 {% block aside %}
 {% if page.toc %}
-<nav aria-label="On this page" class="sticky top-[var(--header-h,5rem)] py-4 [&_ul]:space-y-2 [&_ul]:my-2 [&_ul]:ml-2 [&_ul]:list-none [&_a]:inline-block [&_a]:pl-4 [&_a]:text-muted-foreground [&_a]:transition-colors [&_a]:hover:text-foreground">
+<nav aria-label="On this page"
+     class="sticky top-[var(--header-h,5rem)] py-4 [&_ul]:space-y-2 [&_ul]:my-2 [&_ul]:ml-2 [&_ul]:list-none [&_a]:inline-block [&_a]:pl-4 [&_a]:text-muted-foreground [&_a]:transition-colors [&_a]:hover:text-foreground">
     <h4 class="font-medium uppercase">On this page</h4>
     <ul class="py-2 border-l">
         {% for h1 in page.toc %}

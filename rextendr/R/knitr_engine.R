@@ -18,7 +18,7 @@
 #'   (typically with `eval = FALSE`) and calling them in another. Unlike
 #'   knitr's `ref.label` option, which shows the reused code in the rendered
 #'   document, `preamble` adds the code to the compile unit without displaying
-#'   it. See `vignette("rmarkdown", package = "rextendr")` for an example.
+#'   it.
 #' * `engine.opts`: A list of arguments passed to [rust_eval()] (for `extendr`)
 #'   or [rust_source()] (for `extendrsrc`), e.g.
 #'   `engine.opts = list(dependencies = list(rand = "0.8"))`. The `env` argument

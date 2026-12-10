@@ -39,3 +39,4 @@ format:
 alias doc := document
 document:
     R --quiet -e "devtools::document()"
+    Rscript _rd2qmd.R

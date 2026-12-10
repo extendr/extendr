@@ -21,3 +21,5 @@
 ^vignettes/articles$
 ^jarl\.toml$
 ^justfile$
+^_rd2qmd\.R$
+^_rd2qmd\.toml$
