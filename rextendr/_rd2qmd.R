@@ -7,7 +7,10 @@ main <- function(
   cli::cli_progress_step("Converting Rd files to qmd in {.path {out_dir}}")
   invisible(processx::run(
     "rd2qmd",
-    args = c("convert", "man", "-o", out_dir, "--topic-index", index_file)
+    args = c(
+      c("convert", "man", "-o", out_dir, "--topic-index", index_file),
+      rbind("--r-lib-path", .libPaths())
+    )
   ))
 
   # zola moves static/rextendr/images to rextendr/images, so the doc pages in
