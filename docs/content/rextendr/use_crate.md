@@ -7,7 +7,7 @@ extra:
   sources: [R/use_crate.R]
 ---
 
- Analogous to `usethis::use_package()` but for crate dependencies. 
+Analogous to `usethis::use_package()` but for crate dependencies.
 
 ## Usage
 
@@ -25,38 +25,41 @@ use_crate(
 
 ## Arguments
 
-<div class="argument-list">
+- **`crate`**
 
-`crate`
-:   character scalar, the name of the crate to add
+  character scalar, the name of the crate to add
 
-`features`
-:   character vector, a list of features to include from the crate
+- **`features`**
 
-`git`
-:   character scalar, the full URL of the remote Git repository
+  character vector, a list of features to include from the crate
 
-`version`
-:   character scalar, the version of the crate to add
+- **`git`**
 
-`optional`
-:   boolean scalar, whether to mark the dependency as optional (FALSE by default)
+  character scalar, the full URL of the remote Git repository
 
-`path`
-:   character scalar, the package directory
+- **`version`**
 
-`echo`
-:   logical scalar, should cargo command and outputs be printed to console (default is TRUE)
+  character scalar, the version of the crate to add
 
-</div>
+- **`optional`**
+
+  boolean scalar, whether to mark the dependency as optional (FALSE by default)
+
+- **`path`**
+
+  character scalar, the package directory
+
+- **`echo`**
+
+  logical scalar, should cargo command and outputs be printed to console (default is TRUE)
 
 ## Value
 
-`NULL` (invisibly) 
+`NULL` (invisibly)
 
 ## Details
 
- For more details regarding these and other options, see the [Cargo docs](https://doc.rust-lang.org/cargo/commands/cargo-add.html) for `cargo-add`. 
+For more details regarding these and other options, see the [Cargo docs](https://doc.rust-lang.org/cargo/commands/cargo-add.html) for `cargo-add`.
 
 ## Examples
 

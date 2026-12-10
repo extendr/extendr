@@ -7,7 +7,7 @@ extra:
   sources: [R/clean.R]
 ---
 
- Removes Rust binaries (such as `.dll`/`.so` libraries), C wrapper object files, invokes `cargo clean` to reset cargo target directory (found by default at `pkg_root/src/rust/target/`). Useful when Rust code should be recompiled from scratch. 
+Removes Rust binaries (such as `.dll`/`.so` libraries), C wrapper object files, invokes `cargo clean` to reset cargo target directory (found by default at `pkg_root/src/rust/target/`). Useful when Rust code should be recompiled from scratch.
 
 ## Usage
 
@@ -17,19 +17,17 @@ clean(path = ".", echo = TRUE)
 
 ## Arguments
 
-<div class="argument-list">
+- **`path`**
 
-`path`
-:   character scalar, path to R package root.
+  character scalar, path to R package root.
 
-`echo`
-:   logical scalar, should cargo command and outputs be printed to console (default is `TRUE`)
+- **`echo`**
 
-</div>
+  logical scalar, should cargo command and outputs be printed to console (default is `TRUE`)
 
 ## Value
 
- character vector with names of all deleted files (invisibly). 
+character vector with names of all deleted files (invisibly).
 
 ## Examples
 

@@ -7,7 +7,7 @@ extra:
   sources: [R/source.R]
 ---
 
-[`rust_source()`](@/rextendr/rust_source.md) compiles and loads a single Rust file for use in R. [`rust_function()`](@/rextendr/rust_source.md) compiles and loads a single Rust function for use in R. [`extendr_options()`](@/rextendr/rust_source.md) is a helper function to make it easier to pass additional options when sourcing Rust code. It also proivdes defaults for each option and does additional type checking. 
+[`rust_source()`](@/rextendr/rust_source.md) compiles and loads a single Rust file for use in R. [`rust_function()`](@/rextendr/rust_source.md) compiles and loads a single Rust function for use in R. [`extendr_options()`](@/rextendr/rust_source.md) is a helper function to make it easier to pass additional options when sourcing Rust code. It also proivdes defaults for each option and does additional type checking.
 
 ## Usage
 
@@ -53,82 +53,98 @@ print(x, ...)
 
 ## Arguments
 
-<div class="argument-list">
+- **`file`**
 
+  character scalar, input rust file to source. The file must contain its own `use extendr_api::prelude::*;` and `extendr_module!` call, as these are not generated like they are for `code`. See Details for more information.
 
-`file`
-:   character scalar, input rust file to source. The file must contain its own `use extendr_api::prelude::*;` and `extendr_module!` call, as these are not generated like they are for `code`. See Details for more information.
+- **`code`**
 
-`code`
-:   character scalar, input rust code to be used instead of `file`.
+  character scalar, input rust code to be used instead of `file`.
 
-`env`
-:   environment, the R environment in which the wrapping functions will be defined. Default is `parent.frame()`.
+- **`env`**
 
-`echo`
-:   logical scalar, whether to print standard output and errors of `cargo` commands to the console. Default is `FALSE`.
+  environment, the R environment in which the wrapping functions will be defined. Default is `parent.frame()`.
 
-`quiet`
-:   logical scalar, whether to print `cli` errors and warnings. Default is `FALSE`.
+- **`echo`**
 
-`opts`
-:   `extendr_opts` list, set using `extendr_options()`. Default is `NULL`.
+  logical scalar, whether to print standard output and errors of `cargo` commands to the console. Default is `FALSE`.
 
-`...`
-:   user supplied extendr options to be injected into the `extendr_opts` list (for backwards compatibility).
+- **`quiet`**
 
-`extendr_fn_options`
-:   A list of extendr function options that are inserted into the `#[extendr(...)]` attribute
+  logical scalar, whether to print `cli` errors and warnings. Default is `FALSE`.
 
-`cache_build`
-:   logical scalar, whether builds should be cached between calls to [`rust_source()`](@/rextendr/rust_source.md).
+- **`opts`**
 
-`dependencies`
-:   character vector, dependencies to be added to `Cargo.toml`.
+  `extendr_opts` list, set using `extendr_options()`. Default is `NULL`.
 
-`extendr_deps`
-:   named list, versions of `extendr-*` crates. Defaults to `rextendr.extendr_deps` option (`` list(`extendr-api` = "*") ``) if `use_dev_extendr` is not `TRUE`, otherwise, uses `rextendr.extendr_dev_deps` option (`` list(`extendr-api` = list(git =
-    "https://github.com/extendr/extendr") ``).
+- **`...`**
 
-`features`
-:   character vector, `extendr-api` features that should be enabled. Supported values are `"ndarray"`, `"faer"`, `"either"`, `"num-complex"`, `"serde"`, and `"graphics"`. Unknown features will produce a warning if `quiet` is not `TRUE`.
+  user supplied extendr options to be injected into the `extendr_opts` list (for backwards compatibility).
 
-`generate_module_macro`
-:   logical scalar, whether the Rust module macro should be automatically generated from the code. Default is `TRUE`. Ignored for Rust source provided via `file`. Note that macro generation may fail in complex cases, for example, if `#[extendr]` is used inside `macro_rules!`. In that case, set `generate_module_macro = FALSE` and write the `extendr_module!` block by hand.
+- **`extendr_fn_options`**
 
-`module_name`
-:   character scalar, name of the module defined in the Rust source via `extendr_module!`. Default is `"rextendr"`. If `generate_module_macro` is `FALSE` or if `file` is specified, should *match exactly* the name of the module defined in the source.
+  A list of extendr function options that are inserted into the `#[extendr(...)]` attribute
 
-`patch.crates_io`
-:   a named list where the name corresponds with the dependency to be patched and the values are a named list of dependency values—e.g. `git = "https://github.com/org/repo`.
+- **`cache_build`**
 
-`profile`
-:   character scalar, Rust profile. Can be either `"dev"`, `"release"` or `"perf"`. The default, `"dev"`, compiles faster but produces slower code.
+  logical scalar, whether builds should be cached between calls to [`rust_source()`](@/rextendr/rust_source.md).
 
-`toolchain`
-:   character scalar, Rust toolchain. The default, `NULL`, compiles with the system default toolchain. Accepts valid Rust toolchain qualifiers, such as `"nightly"`, or (on Windows) `"stable-msvc"`.
+- **`dependencies`**
 
-`use_dev_extendr`
-:   logical scalar, whether to use development version of `extendr`. Has no effect if `extendr_deps` are set.
+  character vector, dependencies to be added to `Cargo.toml`.
 
-`use_extendr_api`
-:   logical scalar, whether `use extendr_api::prelude::*;` should be added at the top of the Rust source provided via `code`. Default is `TRUE`. Ignored for Rust source provided via `file`.
+- **`extendr_deps`**
 
-`use_rtools`
-:   logical scalar, whether to append the path to Rtools to the `PATH` variable on Windows using the `RTOOLS4X_HOME` environment variable (if it is set). The appended path depends on the process architecture. Does nothing on other platforms.
+  named list, versions of `extendr-*` crates. Defaults to `rextendr.extendr_deps` option (`` list(`extendr-api` = "*") ``) if `use_dev_extendr` is not `TRUE`, otherwise, uses `rextendr.extendr_dev_deps` option (`` list(`extendr-api` = list(git =
+  "https://github.com/extendr/extendr") ``).
 
-`x`
-:   an `extendr_opts` list
+- **`features`**
 
-</div>
+  character vector, `extendr-api` features that should be enabled. Supported values are `"ndarray"`, `"faer"`, `"either"`, `"num-complex"`, `"serde"`, and `"graphics"`. Unknown features will produce a warning if `quiet` is not `TRUE`.
+
+- **`generate_module_macro`**
+
+  logical scalar, whether the Rust module macro should be automatically generated from the code. Default is `TRUE`. Ignored for Rust source provided via `file`. Note that macro generation may fail in complex cases, for example, if `#[extendr]` is used inside `macro_rules!`. In that case, set `generate_module_macro = FALSE` and write the `extendr_module!` block by hand.
+
+- **`module_name`**
+
+  character scalar, name of the module defined in the Rust source via `extendr_module!`. Default is `"rextendr"`. If `generate_module_macro` is `FALSE` or if `file` is specified, should _match exactly_ the name of the module defined in the source.
+
+- **`patch.crates_io`**
+
+  a named list where the name corresponds with the dependency to be patched and the values are a named list of dependency values—e.g. `git = "https://github.com/org/repo`.
+
+- **`profile`**
+
+  character scalar, Rust profile. Can be either `"dev"`, `"release"` or `"perf"`. The default, `"dev"`, compiles faster but produces slower code.
+
+- **`toolchain`**
+
+  character scalar, Rust toolchain. The default, `NULL`, compiles with the system default toolchain. Accepts valid Rust toolchain qualifiers, such as `"nightly"`, or (on Windows) `"stable-msvc"`.
+
+- **`use_dev_extendr`**
+
+  logical scalar, whether to use development version of `extendr`. Has no effect if `extendr_deps` are set.
+
+- **`use_extendr_api`**
+
+  logical scalar, whether `use extendr_api::prelude::*;` should be added at the top of the Rust source provided via `code`. Default is `TRUE`. Ignored for Rust source provided via `file`.
+
+- **`use_rtools`**
+
+  logical scalar, whether to append the path to Rtools to the `PATH` variable on Windows using the `RTOOLS4X_HOME` environment variable (if it is set). The appended path depends on the process architecture. Does nothing on other platforms.
+
+- **`x`**
+
+  an `extendr_opts` list
 
 ## Value
 
- For `rust_source()` and `rust_function()`, the result from [`dyn.load()`](https://rdrr.io/r/base/dyn.load.html), which is an object of class `DLLInfo`. See [`getLoadedDLLs()`](https://rdrr.io/r/base/getLoadedDLLs.html) for more details. For `extendr_options()`, an `extendr_opts` list. 
+For `rust_source()` and `rust_function()`, the result from [`dyn.load()`](https://rdrr.io/r/base/dyn.load.html), which is an object of class `DLLInfo`. See [`getLoadedDLLs()`](https://rdrr.io/r/base/getLoadedDLLs.html) for more details. For `extendr_options()`, an `extendr_opts` list.
 
 ## Details
 
- The extendr crate requires that all functions be registered with `extendr_module!` so that R `.Call()` wrappers can be generated and the Rust code can be called in R. When you pass a string of Rust code to `code`, rextendr will scan your code for the `#[extendr]` macro, collect functions and impls, and generate the `extendr_module!` for you. When you pass a path to `file`, you must manually insert `extendr_module!` in `file` yourself, just as you would when developing an R package with Rust code. If you pass a string to `code` and set `generate_module_macro = FALSE`, that is basically equivalent to using `file`, but with a string, meaning you will have to insert the module yourself in that case, too. 
+The extendr crate requires that all functions be registered with `extendr_module!` so that R `.Call()` wrappers can be generated and the Rust code can be called in R. When you pass a string of Rust code to `code`, rextendr will scan your code for the `#[extendr]` macro, collect functions and impls, and generate the `extendr_module!` for you. When you pass a path to `file`, you must manually insert `extendr_module!` in `file` yourself, just as you would when developing an R package with Rust code. If you pass a string to `code` and set `generate_module_macro = FALSE`, that is basically equivalent to using `file`, but with a string, meaning you will have to insert the module yourself in that case, too.
 
 ## Examples
 

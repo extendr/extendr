@@ -10,7 +10,7 @@ extra:
 
 [![[Deprecated]](../images/lifecycle-deprecated.svg)](https://lifecycle.r-lib.org/articles/stages.html#deprecated)
 
-This function is deprecated because we now rely on a small Rust binary to generate wrappers, which is called during the package build process. 
+This function is deprecated because we now rely on a small Rust binary to generate wrappers, which is called during the package build process.
 
 ## Usage
 
@@ -20,34 +20,34 @@ register_extendr(path = ".", quiet = FALSE, force = FALSE, compile = NA)
 
 ## Arguments
 
-<div class="argument-list">
+- **`path`**
 
-`path`
-:   Path from which package root is looked up.
+  Path from which package root is looked up.
 
-`quiet`
-:   Logical indicating whether any progress messages should be generated or not.
+- **`quiet`**
 
-`force`
-:   Logical indicating whether to force regenerating `R/extendr-wrappers.R` even when it doesn't seem to need updated. (By default, generation is skipped when it's newer than the DLL).
+  Logical indicating whether any progress messages should be generated or not.
 
-`compile`
-:   Logical indicating whether to recompile DLLs: 
+- **`force`**
 
-    `TRUE`
-    :   always recompiles
+  Logical indicating whether to force regenerating `R/extendr-wrappers.R` even when it doesn't seem to need updated. (By default, generation is skipped when it's newer than the DLL).
 
-    `NA`
-    :   recompiles if needed (i.e., any source files or manifest file are newer than the DLL)
+- **`compile`**
 
-    `FALSE`
-    :   never recompiles
+  Logical indicating whether to recompile DLLs:
 
-</div>
+  `TRUE`
+  :   always recompiles
+
+  `NA`
+  :   recompiles if needed (i.e., any source files or manifest file are newer than the DLL)
+
+  `FALSE`
+  :   never recompiles
 
 ## Value
 
- (Invisibly) Path to the file containing generated wrappers. 
+(Invisibly) Path to the file containing generated wrappers.
 
 ## See Also
 

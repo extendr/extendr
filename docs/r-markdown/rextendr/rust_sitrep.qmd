@@ -7,7 +7,7 @@ extra:
   sources: [R/rust_sitrep.R]
 ---
 
- Prints out a detailed report on the state of Rust infrastructure on the host machine. 
+Prints out a detailed report on the state of Rust infrastructure on the host machine.
 
 ## Usage
 
@@ -17,4 +17,4 @@ rust_sitrep()
 
 ## Value
 
- NULL (invisibly) 
+NULL (invisibly)

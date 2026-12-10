@@ -7,7 +7,7 @@ extra:
   sources: [R/use_vscode.R]
 ---
 
- This creates a `.vscode` folder (if needed) and populates it with a `settings.json` template. If already exists, it will be updated to include the `rust-analyzer.linkedProjects` setting. 
+This creates a `.vscode` folder (if needed) and populates it with a `settings.json` template. If already exists, it will be updated to include the `rust-analyzer.linkedProjects` setting.
 
 ## Usage
 
@@ -19,20 +19,18 @@ use_positron(quiet = FALSE, overwrite = NULL)
 
 ## Arguments
 
-<div class="argument-list">
+- **`quiet`**
 
-`quiet`
-:   If `TRUE`, suppress messages.
+  If `TRUE`, suppress messages.
 
-`overwrite`
-:   If `TRUE`, overwrite existing files.
+- **`overwrite`**
 
-</div>
+  If `TRUE`, overwrite existing files.
 
 ## Value
 
-`TRUE` (invisibly) if the settings file was created or updated. 
+`TRUE` (invisibly) if the settings file was created or updated.
 
 ## Details
 
- Rust-Analyzer VSCode extension looks for a `Cargo.toml` file in the workspace root by default. This function creates a `.vscode` folder and populates it with a `settings.json` file that sets the workspace root to the `src` directory of the package. This allows you to open the package directory in VSCode and have the Rust-Analyzer extension work correctly. 
+Rust-Analyzer VSCode extension looks for a `Cargo.toml` file in the workspace root by default. This function creates a `.vscode` folder and populates it with a `settings.json` file that sets the workspace root to the `src` directory of the package. This allows you to open the package directory in VSCode and have the Rust-Analyzer extension work correctly.

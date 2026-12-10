@@ -7,7 +7,7 @@ extra:
   sources: [R/badge.R]
 ---
 
- Add the version of extendr being used by an R package to its README. 
+Add the version of extendr being used by an R package to its README.
 
 ## Usage
 
@@ -17,12 +17,9 @@ use_extendr_badge(path = ".")
 
 ## Arguments
 
-<div class="argument-list">
+- **`path`**
 
-`path`
-:   File path to the package for which to generate wrapper code.
-
-</div>
+  File path to the package for which to generate wrapper code.
 
 ## Examples
 

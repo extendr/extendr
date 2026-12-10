@@ -7,7 +7,7 @@ extra:
   sources: [R/run-cargo.R]
 ---
 
- Call the `cargo` command line tool from R. This function delegates to `processx::run("cargo")` enabling calls such as `cargo("test")` or `cargo("check")`. 
+Call the `cargo` command line tool from R. This function delegates to `processx::run("cargo")` enabling calls such as `cargo("test")` or `cargo("check")`.
 
 ## Usage
 
@@ -26,42 +26,45 @@ cargo(
 
 ## Arguments
 
-<div class="argument-list">
+- **`args`**
 
+  character vector, the Cargo subcommand and flags to be executed.
 
-`args`
-:   character vector, the Cargo subcommand and flags to be executed.
+- **`echo`**
 
-`echo`
-:   Default `TRUE`. Alogical scalar, whether to print standard output and error to the console.
+  Default `TRUE`. Alogical scalar, whether to print standard output and error to the console.
 
-`error_on_status`
-:   Default `TRUE`. A logical scalar, whether to error on a non-zero exist status.
+- **`error_on_status`**
 
-`wd`
-:   character scalar, location of the Rust crate, (default is `find_extendr_crate()`).
+  Default `TRUE`. A logical scalar, whether to error on a non-zero exist status.
 
-`env`
-:   character vector, environment variables of the child process.
+- **`wd`**
 
-`parse_json`
-:   Default `FALSE`. A logical scalar, whether to parse JSON-structured standard output using `jsonlite::parse_json()` with `simplifyDataFrame = TRUE`.
+  character scalar, location of the Rust crate, (default is `find_extendr_crate()`).
 
-`error_call`
-:   Default `rlang::caller_call()`. The defused call with which the function running in the frame was invoked.
+- **`env`**
 
-`...`
-:   additional arguments passed to `processx::run()`.
+  character vector, environment variables of the child process.
 
-</div>
+- **`parse_json`**
+
+  Default `FALSE`. A logical scalar, whether to parse JSON-structured standard output using [`jsonlite::parse_json()`](https://arxiv.org/abs/1403.2805/reference/parse_json.html) with `simplifyDataFrame = TRUE`.
+
+- **`error_call`**
+
+  Default [`rlang::caller_call()`](https://rlang.r-lib.org/reference/caller_call.html). The defused call with which the function running in the frame was invoked.
+
+- **`...`**
+
+  additional arguments passed to [`processx::run()`](http://processx.r-lib.org/reference/run.html).
 
 ## Value
 
- Invisibly, a list with elements `status`, `stdout`, `stderr`, and `timeout`. See `processx::run()`. If `parse_json = TRUE`, result of parsing JSON-structured standard output. 
+Invisibly, a list with elements `status`, `stdout`, `stderr`, and `timeout`. See [`processx::run()`](http://processx.r-lib.org/reference/run.html). If `parse_json = TRUE`, result of parsing JSON-structured standard output.
 
 ## Details
 
- When `wd = NULL` (the default), the `cargo` command is called from the package's Rust crate's source. Otherwise, when `wd = "/my/path"`, `cargo` will be run there. 
+When `wd = NULL` (the default), the `cargo` command is called from the package's Rust crate's source. Otherwise, when `wd = "/my/path"`, `cargo` will be run there.
 
 ## Examples
 

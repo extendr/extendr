@@ -12,7 +12,7 @@ extra:
 
 [![[Deprecated]](../images/lifecycle-deprecated.svg)](https://lifecycle.r-lib.org/articles/stages.html#deprecated)
 
-`vendor_pkgs()` was renamed to `vendor_crates()`. 
+`vendor_pkgs()` was renamed to `vendor_crates()`.
 
 ## Usage
 
@@ -24,22 +24,21 @@ vendor_pkgs(path = ".", quiet = FALSE, overwrite = NULL, clean = FALSE)
 
 ## Arguments
 
-<div class="argument-list">
+- **`path`**
 
+  File path to the package for which to generate wrapper code.
 
-`path`
-:   File path to the package for which to generate wrapper code.
+- **`quiet`**
 
-`quiet`
-:   Logical indicating whether any progress messages should be generated or not.
+  Logical indicating whether any progress messages should be generated or not.
 
-`overwrite`
-:   Logical scalar or `NULL` indicating whether the files in the `path` should be overwritten. If `NULL` (default), the function will ask the user whether each file should be overwritten in an interactive session or do nothing in a non-interactive session. If `FALSE` and each file already exists, the function will do nothing. If `TRUE`, all files will be overwritten.
+- **`overwrite`**
 
-`clean`
-:   `logical(1)` indicating whether the `vendor/` directory should be removed after creating the `vendor.tar.xz` file. Defaults to `FALSE`.
+  Logical scalar or `NULL` indicating whether the files in the `path` should be overwritten. If `NULL` (default), the function will ask the user whether each file should be overwritten in an interactive session or do nothing in a non-interactive session. If `FALSE` and each file already exists, the function will do nothing. If `TRUE`, all files will be overwritten.
 
-</div>
+- **`clean`**
+
+  `logical(1)` indicating whether the `vendor/` directory should be removed after creating the `vendor.tar.xz` file. Defaults to `FALSE`.
 
 ## Value
 
