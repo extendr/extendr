@@ -27,6 +27,8 @@ jobs:
     steps:
       - name: Checkout main
         uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -43,13 +45,14 @@ jobs:
         run: just build
 
       # Served at https://extendr.rs/ from the root of the gh-pages branch of
-      # extendr/extendr.github.io. `clean: false` keeps the extendr/ and
-      # rextendr/ folders that docs.yml and rextendr-pkgdown.yaml deploy there.
+      # extendr/extendr.github.io. `clean-exclude` keeps the extendr/ folder 
+      # that docs.yml deploys there.
       - name: Deploy to GitHub pages 🚀
         if: github.event_name != 'pull_request'
         uses: JamesIves/github-pages-deploy-action@v4.5.0
         with:
-          clean: false
+          clean: true
+          clean-exclude: extendr/
           branch: gh-pages
           folder: docs/public
           repository-name: extendr/extendr.github.io
