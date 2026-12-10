@@ -14,24 +14,4 @@
     header .btn {
         @apply transition-colors cursor-pointer hover:bg-muted/80 hover:border-ring hover:ring-ring/50 hover:ring-[3px];
     }
-
-    .argument-list {
-        @apply m-0 mt-2;
-    }
-
-    .argument-list dl {
-        @apply grid grid-cols-[max-content_1fr] gap-x-6 gap-y-3;
-    }
-
-    .argument-list dt {
-        @apply font-mono font-bold;
-    }
-
-    .argument-list dd {
-        @apply m-0;
-    }
-
-    .argument-list dd p {
-        @apply my-0;
-    }
 }

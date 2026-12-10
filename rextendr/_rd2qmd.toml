@@ -1,6 +1,7 @@
 [output]
 format = "qmd"
 frontmatter = false
+arguments_format = "list"
 
 [code]
 quarto_code_blocks = true
