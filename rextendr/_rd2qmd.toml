@@ -1,0 +1,9 @@
+[output]
+format = "qmd"
+frontmatter = false
+
+[code]
+quarto_code_blocks = true
+
+[links]
+internal_link_url = "@/rextendr/{file}.md"

@@ -57,11 +57,6 @@ page path:
 post title:
     Rscript r-markdown/_scripts/post.R {{ title }}
 
-# Convert rextendr Rd files to qmd pages at r-markdown/rextendr/
-rd2qmd:
-    Rscript r-markdown/_scripts/rextendr.R
-    @echo "Successfully converted rextendr documentation to qmd."
-
 # Render page, folder or project in r-markdown/ (ignores files in blog/ unless specified explicitly)
 render path=".":
     Rscript r-markdown/_scripts/knitr.R {{ path }}
