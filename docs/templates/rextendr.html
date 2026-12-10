@@ -2,8 +2,12 @@
 
 {% block content %}
 <div id="rextendr-api" class="content">
+    {% for group in section.extra.groups %}
+    <h2>{{ group.title }}</h2>
     <dl class="flex flex-col gap-y-5">
+        {% for topic in group.topics %}
         {% for page in section.pages %}
+        {% if page.relative_path == "rextendr/" ~ topic ~ ".md" %}
         <div>
             <dt class="flex flex-wrap items-center gap-x-2 gap-y-1">
                 {% for fn in page.extra.functions %}
@@ -15,7 +19,10 @@
             </dt>
             <dd class="mt-1 mb-0 ml-6">{{ page.title }}</dd>
         </div>
+        {% endif %}
+        {% endfor %}
         {% endfor %}
     </dl>
+    {% endfor %}
 </div>
 {% endblock content %}
