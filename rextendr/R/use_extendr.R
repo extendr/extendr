@@ -197,7 +197,7 @@ use_extendr <- function(
   )
 
   use_rextendr_template(
-    "Cargo.toml",
+    "_Cargo.toml",
     save_as = file.path("src", "rust", "Cargo.toml"),
     overwrite = overwrite,
     data = list(cargo_toml_content = cargo_toml_content)
