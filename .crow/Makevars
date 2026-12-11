@@ -1,0 +1,6 @@
+CC = sccache gcc
+CXX = sccache g++
+CXX11 = sccache g++
+CXX14 = sccache g++
+CXX17 = sccache g++
+CXX20 = sccache g++

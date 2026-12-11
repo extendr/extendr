@@ -1,0 +1,101 @@
+when:
+  - event: pull_request
+    path:
+      include: &msrv_paths
+        - 'extendr/**/*.rs'
+        - 'extendr/**/Cargo.toml'
+        - '.crow/msrv.yaml'
+        - '.crow/msrv.Cargo.lock'
+  - event: push
+    branch:
+      - ${CI_REPO_DEFAULT_BRANCH}
+    evaluate: 'not (CI_COMMIT_MESSAGE matches "^.*[(]#[0-9]+[)]")'
+    path:
+      include: *msrv_paths
+  - event: cron
+    cron: 'nightly checks'
+
+labels:
+  agent: thumper
+
+cache:
+  - key: 'cargo-registry-v1-{{ checksum "extendr/Cargo.toml" }}'
+    restore_keys: ['cargo-registry-v1-']
+    paths: [.cache/cargo/registry/index, .cache/cargo/registry/cache, .cache/cargo/git/db]
+  - key: 'cargo-tools-msrv-v1-{{ arch }}-{{ checksum ".crow/msrv.yaml" }}'
+    restore_keys: ['cargo-tools-msrv-v1-{{ arch }}-']
+    paths: [.cache/cargo/bin, .cache/cargo/.crates.toml, .cache/cargo/binstall]
+  # A pull request keeps what it compiles under its own ref, which no trusted build restores.
+  - key: 'sccache-msrv-v1-${CI_PIPELINE_NUMBER}'
+    restore_keys: ['sccache-msrv-v1-']
+    paths: [.sccache-cache/cache]
+
+steps:
+  cache:
+    image: codefloe.com/crow-plugins/sccache:0.4.0
+    depends_on: []
+    when:
+      - event: [push, cron]
+    settings:
+      webdav-endpoint: http://sccache-webdav-rw:8080
+      webdav-key-prefix: ${CI_REPO_NAME}
+      webdav-username: sccache
+      webdav-password:
+        from_secret: sccache_webdav_password
+
+  # A pull request reads the shared cache but never writes it, so trusted builds never link its objects.
+  cache-pull-request:
+    image: codefloe.com/crow-plugins/sccache:0.4.0
+    depends_on: []
+    when:
+      - event: pull_request
+    settings:
+      webdav-endpoint: http://sccache-webdav:8080
+      webdav-key-prefix: ${CI_REPO_NAME}
+      save-if: false
+
+  msrv:
+    image: reg.ricochet.rs/docker.io/library/rust:1.100.1
+    depends_on:
+      - cache
+      - cache-pull-request
+    environment:
+      RUSTC_WRAPPER: sccache
+      CARGO_HOME: ${CI_WORKSPACE}/.cache/cargo
+    commands:
+      - apt-get update -q && apt-get install -y -q just
+      - curl -Ls https://github.com/r-lib/rig/releases/download/latest/rig-linux-$(uname -m)-latest.tar.gz | tar xz -C /usr/local
+      - rig add release --without-pak
+      - export PATH="$CARGO_HOME/bin:$CI_WORKSPACE/.sccache-cache:$PATH"
+      - . ./.sccache
+      - if [ "$CI_PIPELINE_EVENT" = pull_request ]; then export SCCACHE_MULTILEVEL_CHAIN=webdav,disk; fi
+      - sccache --zero-stats
+      - command -v cargo-binstall || curl -L --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/cargo-bins/cargo-binstall/main/install-from-binstall-release.sh | bash
+      - cargo binstall -y cargo-msrv
+      - cd extendr
+      # The lockfile was resolved for the MSRV, so the check never picks up a dependency that needs a newer Rust.
+      - cp ../.crow/msrv.Cargo.lock Cargo.lock
+      - cargo msrv --path extendr-api verify -- cargo check --locked
+      - sccache --show-stats
+
+  # GitHub Actions allowed this one to fail too, since some optional dependencies need a newer Rust.
+  msrv-full-functionality:
+    image: reg.ricochet.rs/docker.io/library/rust:1.100.1
+    depends_on:
+      - msrv
+    failure: ignore
+    environment:
+      RUSTC_WRAPPER: sccache
+      CARGO_HOME: ${CI_WORKSPACE}/.cache/cargo
+    commands:
+      - apt-get update -q && apt-get install -y -q just
+      - curl -Ls https://github.com/r-lib/rig/releases/download/latest/rig-linux-$(uname -m)-latest.tar.gz | tar xz -C /usr/local
+      - rig add release --without-pak
+      - export PATH="$CARGO_HOME/bin:$CI_WORKSPACE/.sccache-cache:$PATH"
+      - . ./.sccache
+      - if [ "$CI_PIPELINE_EVENT" = pull_request ]; then export SCCACHE_MULTILEVEL_CHAIN=webdav,disk; fi
+      - sccache --zero-stats
+      - cd extendr
+      - cp ../.crow/msrv.Cargo.lock Cargo.lock
+      - cargo msrv --path extendr-api verify -- cargo check --locked --features full-functionality
+      - sccache --show-stats
