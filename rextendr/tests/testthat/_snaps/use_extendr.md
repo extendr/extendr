@@ -327,29 +327,6 @@
 ---
 
     Code
-      cat_file("src", "rust", "Cargo.toml")
-    Output
-      [package]
-      name = 'testpkg'
-      publish = false
-      version = '0.1.0'
-      edition = '2021'
-      rust-version = '1.65'
-      
-      [lib]
-      crate-type = [ 'staticlib' ]
-      name = 'testpkg'
-      
-      [dependencies]
-      extendr-api = { git = 'https://github.com/extendr/extendr' }
-      
-      [profile.release]
-      lto = true
-      codegen-units = 1
-
----
-
-    Code
       cat_file("src", "rust", "src", "lib.rs")
     Output
       use extendr_api::prelude::*;
@@ -461,29 +438,6 @@
       v Finished configuring extendr for package testpkg.
       * Please run `devtools::document()` for changes to take effect.
       i Call `use_extendr_badge()` to add an extendr badge to your 'README'
-
----
-
-    Code
-      cat_file("src", "rust", "Cargo.toml")
-    Output
-      [package]
-      name = 'foo'
-      publish = false
-      version = '0.1.0'
-      edition = '2021'
-      rust-version = '1.65'
-      
-      [lib]
-      crate-type = [ 'staticlib' ]
-      name = 'bar'
-      
-      [dependencies]
-      extendr-api = { git = 'https://github.com/extendr/extendr' }
-      
-      [profile.release]
-      lto = true
-      codegen-units = 1
 
 # use_rextendr_template() can overwrite existing files
 
