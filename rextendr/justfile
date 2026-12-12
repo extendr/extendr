@@ -15,6 +15,7 @@ export POSITRON := ""
 export POSITRON_LONG_VERSION := ""
 export POSITRON_MODE := ""
 export POSITRON_VERSION := ""
+export REXTENDR_EXTENDR_API_PATH := justfile_directory() / ".." / "extendr" / "extendr-api"
 
 check:
     R --quiet -e "devtools::check()"
