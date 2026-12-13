@@ -88,6 +88,7 @@ steps:
       R_KEEP_PKG_SOURCE: yes
       # TODO: Remove this when extendr/libR-sys issue is resolved
       REXTENDR_SKIP_DEV_TESTS: true
+      REXTENDR_EXTENDR_API_PATH: ${CI_WORKSPACE}/extendr/extendr-api
       _R_CHECK_SYSTEM_CLOCK_: false
     commands:
       # The check fails on notes, so it needs the tools R CMD check looks for: pandoc for vignettes, tidy for HTML validation and qpdf.
