@@ -6,7 +6,10 @@ test_that("vendor_crates() vendors dependencies", {
   expect_error(vendor_crates(path))
 
   # capture setup messages
-  withr::local_options(usethis.quiet = FALSE)
+  withr::local_options(
+    usethis.quiet = FALSE,
+    rextendr.extendr_deps = list(`extendr-api` = "*")
+  )
   use_extendr(path, quiet = TRUE)
 
   package_versions <- vendor_crates(path, quiet = TRUE)

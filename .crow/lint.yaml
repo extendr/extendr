@@ -1,0 +1,113 @@
+when:
+  - event: pull_request
+    path:
+      include: &lint_paths
+        - 'extendr/**/*.rs'
+        - 'extendr/**/Cargo.toml'
+        - 'rextendr/**/*.R'
+        - '.crow/lint.yaml'
+  # A squash-merged PR already ran this, and GitHub ends its subject with `(#<number>)`.
+  - event: push
+    branch:
+      - ${CI_REPO_DEFAULT_BRANCH}
+    evaluate: 'not (CI_COMMIT_MESSAGE matches "^.*[(]#[0-9]+[)]")'
+    path:
+      include: *lint_paths
+  - event: cron
+    cron: 'nightly checks'
+
+labels:
+  agent: thumper
+
+cache:
+  - key: 'cargo-registry-v1-{{ checksum "extendr/Cargo.toml" }}'
+    restore_keys: ['cargo-registry-v1-']
+    paths: [.cache/cargo/registry/index, .cache/cargo/registry/cache, .cache/cargo/git/db]
+  # A pull request keeps what it compiles under its own ref, which no trusted build restores.
+  - key: 'sccache-lint-v1-${CI_PIPELINE_NUMBER}'
+    restore_keys: ['sccache-lint-v1-']
+    paths: [.sccache-cache/cache]
+
+steps:
+  cache:
+    image: codefloe.com/crow-plugins/sccache:0.4.0
+    depends_on: []
+    when:
+      - event: [push, cron]
+        path:
+          include: &extendr_paths
+            - 'extendr/**/*.rs'
+            - 'extendr/**/Cargo.toml'
+            - '.crow/lint.yaml'
+    settings:
+      webdav-endpoint: http://sccache-webdav-rw:8080
+      webdav-key-prefix: ${CI_REPO_NAME}
+      webdav-username: sccache
+      webdav-password:
+        from_secret: sccache_webdav_password
+
+  # A pull request reads the shared cache but never writes it, so trusted builds never link its objects.
+  cache-pull-request:
+    image: codefloe.com/crow-plugins/sccache:0.4.0
+    depends_on: []
+    when:
+      - event: pull_request
+        path:
+          include: *extendr_paths
+    settings:
+      webdav-endpoint: http://sccache-webdav:8080
+      webdav-key-prefix: ${CI_REPO_NAME}
+      save-if: false
+
+  fmt:
+    image: reg.ricochet.rs/docker.io/library/rust:1.100.1
+    depends_on: []
+    when:
+      - path:
+          include: *extendr_paths
+    commands:
+      - apt-get update -q && apt-get install -y -q just
+      - rustup component add rustfmt
+      - cd extendr
+      - just fmt-check
+
+  # Exercises extendr-ffi's fallback for building without R, which docs.rs and rust-analyzer rely on.
+  no-r:
+    image: reg.ricochet.rs/docker.io/library/rust:1.100.1
+    depends_on:
+      - cache
+      - cache-pull-request
+    when:
+      - path:
+          include: *extendr_paths
+    environment:
+      RUSTC_WRAPPER: sccache
+      CARGO_HOME: ${CI_WORKSPACE}/.cache/cargo
+    commands:
+      - if command -v R >/dev/null; then echo "R found at $(command -v R); this step must run without R"; exit 1; fi
+      - rustup component add clippy
+      - export PATH="$CI_WORKSPACE/.sccache-cache:$PATH"
+      - . ./.sccache
+      - if [ "$CI_PIPELINE_EVENT" = pull_request ]; then export SCCACHE_MULTILEVEL_CHAIN=webdav,disk; fi
+      - sccache --zero-stats
+      - cd extendr
+      - cargo clippy --workspace --exclude extendr-engine --all-features -- -D warnings
+      - cargo doc -p extendr-api --features full-functionality --no-deps
+      - sccache --show-stats
+
+  rextendr-lint:
+    image: reg.ricochet.rs/docker.io/library/debian:trixie-slim
+    depends_on: []
+    when:
+      - path:
+          include: &rextendr_paths
+            - 'rextendr/**/*.R'
+            - '.crow/lint.yaml'
+    commands:
+      - apt-get update -q && apt-get install -y -q curl ca-certificates xz-utils
+      - curl -LsSf https://github.com/etiennebacher/jarl/releases/latest/download/jarl-installer.sh | sh
+      - curl -LsSf https://github.com/posit-dev/air/releases/latest/download/air-installer.sh | sh
+      - export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+      - jarl check rextendr/R rextendr/tests/testthat
+      - cd rextendr
+      - air format --check R tests

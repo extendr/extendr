@@ -39,9 +39,29 @@ test_that("use_extendr() sets up extendr files correctly", {
   expect_snapshot(cat_file("src", "entrypoint.c"))
   expect_snapshot(cat_file("src", "Makevars.win.in"))
   expect_snapshot(cat_file("src", "testpkg-win.def"))
-  expect_snapshot(cat_file("src", "rust", "Cargo.toml"))
   expect_snapshot(cat_file("src", "rust", "src", "lib.rs"))
   expect_snapshot(cat_file("tools", "document.R"))
+})
+
+test_that("use_extendr() writes a valid manifest", {
+  skip_on_cran()
+
+  path <- local_package("testpkg")
+  use_extendr()
+
+  manifest <- read_cargo_metadata()[["packages"]]
+  dependency <- manifest[["dependencies"]][[1]]
+  target <- manifest[["targets"]][[1]]
+  actual_path <- normalizePath(dependency[["path"]], winslash = "/")
+  expected_path <- getOption("rextendr.extendr_deps")[["extendr-api"]][["path"]]
+
+  expect_identical(manifest[["name"]], "testpkg")
+  expect_identical(manifest[["edition"]], "2021")
+  expect_identical(manifest[["rust_version"]], "1.65")
+  expect_identical(target[["name"]], "testpkg")
+  expect_identical(target[["crate_types"]][[1]], "staticlib")
+  expect_identical(dependency[["name"]], "extendr-api")
+  expect_identical(actual_path, expected_path)
 })
 
 test_that("use_extendr() quiet if quiet=TRUE", {
@@ -71,7 +91,9 @@ test_that("use_extendr() can overwrite files in non-interactive sessions", {
     lib_name = "bar",
     overwrite = TRUE
   ))
-  expect_snapshot(cat_file("src", "rust", "Cargo.toml"))
+  manifest <- read_cargo_metadata()[["packages"]]
+  expect_identical(manifest[["name"]], "foo")
+  expect_identical(manifest[["targets"]][[1]][["name"]], "bar")
 })
 
 test_that("use_rextendr_template() can overwrite existing files", {
