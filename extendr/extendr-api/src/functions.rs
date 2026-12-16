@@ -2,7 +2,6 @@ use crate as extendr_api;
 use crate::*;
 use extendr_ffi::{
     R_BaseNamespace, R_BlankScalarString, R_BlankString, R_NaString, R_NilValue, R_Srcref,
-    R_dot_Generic,
 };
 
 /// Get a global function from global_env() and ancestors.
@@ -129,8 +128,9 @@ pub fn nil_value() -> Robj {
 }
 
 /// ".Generic"
+#[deprecated(since = "0.10.0", note = "Use `Symbol::dot_generic()` instead")]
 pub fn dot_generic() -> Robj {
-    unsafe { Robj::from_sexp(R_dot_Generic) }
+    Symbol::dot_generic().into()
 }
 
 /// NA_STRING as a CHARSXP

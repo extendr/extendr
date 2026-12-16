@@ -13,6 +13,7 @@ pub use super::functions::{
 };
 pub use super::{CanBeNA, Rtype, FALSE, NA_INTEGER, NA_LOGICAL, NA_REAL, NA_STRING, NULL, TRUE};
 
+#[allow(deprecated)]
 pub use super::wrapper::symbol::{
     base_symbol, brace_symbol, bracket_2_symbol, bracket_symbol, class_symbol, device_symbol,
     dim_symbol, dimnames_symbol, dollar_symbol, dot_defined, dot_method, dot_package_name,
