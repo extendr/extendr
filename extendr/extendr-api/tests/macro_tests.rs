@@ -32,3 +32,13 @@ fn test_macros_without_prelude() {
         extendr_api::reprintln!();
     }
 }
+
+#[test]
+fn test_print_interior_nul() {
+    test! {
+        extendr_api::rprint!("a\0b");
+        extendr_api::rprintln!("a\0b");
+        extendr_api::reprint!("a\0b");
+        extendr_api::reprintln!("a\0b");
+    }
+}
