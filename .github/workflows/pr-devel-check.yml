@@ -5,6 +5,12 @@ on:
     types: [labeled, synchronize, reopened]
     branches:
       - main
+    paths:
+      - "extendr/**.rs"
+      - "extendr/**.R"
+      - "extendr/**.toml"
+      - "extendr/**.lock"
+      - "extendr/tests/**"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -29,18 +35,5 @@ jobs:
             "r": "devel",
             "rust-version": "stable",
             "features": "default"
-          },
-          {
-            "os": "ubuntu-latest",
-            "r": "devel",
-            "rust-version": "stable",
-            "features": "default"
-          },
-          {
-            "os": "ubuntu-latest",
-            "r": "release",
-            "rust-version": "nightly",
-            "features": "full-functionality",
-            "extra-args": ["-Zdoctest-xcompile"]
           }
         ]

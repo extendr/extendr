@@ -2,8 +2,8 @@ version: 2
 updates:
   - package-ecosystem: cargo
     directories:
-      - "/"
-      - "tests/extendrtests/src/rust/"
+      - "/extendr"
+      - "/extendr/tests/extendrtests/src/rust/"
     schedule:
       interval: daily
     # All optional deps of extendr-api are exposed in its public surface (via
@@ -11,7 +11,7 @@ updates:
     # of them is a breaking change for downstream R packages, so they need a
     # deliberate multi-version feature-flag strategy rather than straight
     # version bumps. Keep this list in sync with the `optional = true`
-    # entries in extendr-api/Cargo.toml.
+    # entries in extendr/extendr-api/Cargo.toml.
     ignore:
       - dependency-name: "either"
       - dependency-name: "faer"
