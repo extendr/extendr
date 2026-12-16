@@ -120,7 +120,7 @@ will cause and error (a panic) unlike C++ which may crash.
 use extendr_api::prelude::*;
 test! {
     let vals = r!([1.0, 2.0]);
-    let slice = vals.as_real_slice().ok_or("expected slice")?;
+    let slice = <&[f64]>::try_from(&vals)?;
     let one = slice[0];
     let two = slice[1];
     // let error = slice[2];
@@ -198,7 +198,6 @@ You can call R functions and primitives using the `call!` macro.
 ```rust
 use extendr_api::prelude::*;
 test! {
-
     // As one R! macro call
     let confint1 = R!("confint(lm(weight ~ group - 1, PlantGrowth))")?;
 
@@ -208,7 +207,7 @@ test! {
     let model = call!("lm", formula, plant_growth)?;
     let confint2 = call!("confint", model)?;
 
-    assert_eq!(confint1.as_real_vector(), confint2.as_real_vector());
+    assert_eq!(confint1, confint2);
 }
 ```
 
@@ -235,7 +234,7 @@ test! {
 
     // Here slice is a "borrowed" reference to the bytes in robj.
     // and cannot live longer than robj.
-    let slice = robj.as_integer_slice().ok_or("expected slice")?;
+    let slice = <&[i32]>::try_from(&robj)?;
     assert_eq!(slice.len(), 3);
 }
 ```
