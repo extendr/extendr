@@ -1,0 +1,47 @@
+//! # Common exports for extendr-api.
+//!
+//! This allows us to be more selective about exports and avoid users
+//! using deprecated features.
+
+pub use super::error::Error;
+pub use super::{CanBeNA, Rtype, FALSE, NA_INTEGER, NA_LOGICAL, NA_REAL, NA_STRING, NULL, TRUE};
+
+// Exported macros have crate scope.
+pub use crate::{
+    abort, data_frame, factor, lang, list, r, reprint, reprintln, rprint, rprintln, sym, test, warn,
+};
+
+pub use super::wrapper::{
+    AltComplexImpl, AltIntegerImpl, AltLogicalImpl, AltRawImpl, AltRealImpl, AltStringImpl, Altrep,
+    AltrepImpl, ColIter, RArray, RColumn, RMatrix, RMatrix3D, RMatrix4D, RMatrix5D, RowIter,
+};
+
+#[cfg(use_r_altlist)]
+pub use super::wrapper::AltListImpl;
+
+pub use super::iter::StrIter;
+pub use super::robj::{
+    AsStrIter, Attributes, Eval, GetSexp, IntoRobj, Length, Operators, Rinternals, Robj,
+    RobjItertools, Slices, Types,
+};
+pub use super::scalar::*;
+pub use super::thread_safety::{catch_r_error, single_threaded, throw_r_error};
+pub use super::wrapper::s4::S4;
+pub use super::wrapper::MatrixConversions;
+pub use super::wrapper::{
+    Complexes, Dataframe, Doubles, EnvIter, Environment, Expressions, ExternalPtr, FromList,
+    Function, Integers, IntoDataFrameRow, Language, List, ListIter, Logicals, Nullable, Pairlist,
+    Primitive, Promise, Raw, Rstr, Strings, Symbol,
+};
+pub use extendr_macros::{
+    call, extendr, extendr_module, pairlist, IntoDataFrameRow, IntoList, Rraw, TryFromList, R,
+};
+
+#[cfg(feature = "ndarray")]
+pub use ::ndarray;
+
+#[cfg(feature = "either")]
+pub use ::either::{Either, Left, Right};
+
+#[cfg(feature = "faer")]
+pub use ::faer;

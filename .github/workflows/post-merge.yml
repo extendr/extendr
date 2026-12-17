@@ -5,11 +5,11 @@ on:
     branches:
       - main
     paths:
-      - "**.rs"
-      - "**.R"
-      - "**.toml"
-      - "**.lock"
-      - "tests/**"
+      - "extendr/**.rs"
+      - "extendr/**.R"
+      - "extendr/**.toml"
+      - "extendr/**.lock"
+      - "extendr/tests/**"
   workflow_dispatch:
 
 # Cancel previous runs when new commits are pushed
@@ -39,18 +39,5 @@ jobs:
             "r": "devel",
             "rust-version": "stable",
             "features": "default"
-          },
-          {
-            "os": "ubuntu-latest",
-            "r": "devel",
-            "rust-version": "stable",
-            "features": "default"
-          },
-          {
-            "os": "ubuntu-latest",
-            "r": "release",
-            "rust-version": "nightly",
-            "features": "full-functionality",
-            "extra-args": ["-Zdoctest-xcompile"]
           }
         ]

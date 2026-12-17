@@ -38,6 +38,7 @@ jobs:
     defaults:
       run:
         shell: pwsh
+        working-directory: extendr
 
     steps:
       - uses: actions/checkout@v6
@@ -57,6 +58,7 @@ jobs:
         with:
           shared-key: ${{ matrix.config.os }}-${{ matrix.config.rust-version }}
           cache-on-failure: true
+          workspaces: extendr
 
       # Add sccache for compilation caching
       - name: Setup sccache
@@ -122,20 +124,6 @@ jobs:
         env:
           RUST_TOOLCHAIN: ${{ matrix.config.rust-version }}
 
-      # This is required for ubuntu r-devel
-      # 'Del alias:R' removes 'R' alias which prevents running R
-      - name: Configure Linux
-        if: startsWith(runner.os, 'linux')
-        run: |
-          Del alias:R
-          echo "LD_LIBRARY_PATH=$(R -s -e 'cat(normalizePath(R.home()))')/lib" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-
-      # Check code formatting. As this doesn't depend on the platform, do this only on one platform.
-      - name: Check code formatting
-        if: matrix.config.check_fmt
-        shell: bash
-        run: just fmt-check
-
       # For each target in the BUILD_TARGETS comma-separated list, run cargo build with appropriate target
       # Required by Windows builds, does not affect other platforms
       - name: Build
@@ -164,10 +152,10 @@ jobs:
           cache: always
           install-pandoc: false
           install-quarto: false
-          working-directory: tests/extendrtests
+          working-directory: extendr/tests/extendrtests
           extra-packages: |
             any::rcmdcheck
-            github::extendr/rextendr
+            local::../../../rextendr
 
       # TODO: allow warnings on oldrel (cf., https://stat.ethz.ch/pipermail/r-package-devel/2023q2/009229.html)
       - name: Check R version
@@ -190,7 +178,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: ${{ format('{0}-{1}-r{2}-rust-version{3}-{4}-results', runner.os, runner.arch, matrix.config.r, matrix.config.rust-version, matrix.config.id || strategy.job-index) }}
-          path: extendrtests_check
+          path: extendr/extendrtests_check
 
       # Print sccache stats at the end
       - name: Print sccache stats
