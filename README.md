@@ -3,7 +3,7 @@
 
 # **extendr**: build blazingly fast R packages with Rust!
 
-[![rust test](https://img.shields.io/github/actions/workflow/status/extendr/extendr/post-merge.yml?branch=main&label=Rust%20tests&logo=github)](https://github.com/extendr/extendr/actions/workflows/post-merge.yml)
+[![rust test](https://img.shields.io/github/actions/workflow/status/extendr/extendr/platform-check.yml?branch=main&label=Rust%20tests&logo=github)](https://github.com/extendr/extendr/actions/workflows/platform-check.yml)
 [![Crates.io](https://img.shields.io/crates/v/extendr-api.svg)](https://crates.io/crates/extendr-api)
 [![Documentation](https://img.shields.io/docsrs/extendr-api/latest?label=Rust%20docs)](https://docs.rs/extendr-api)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
