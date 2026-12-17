@@ -1,4 +1,5 @@
 test_that("Wrapper code is up-to-date", {
+  skip_if(getRversion() < "4.6.0", "The dots API was added in R 4.6.0")
   # This helper function removes all empty lines and all # nolint statements
   # from wrappers, which may differ
   clean_wrappers <- function(lines) {

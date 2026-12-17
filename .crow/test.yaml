@@ -29,9 +29,11 @@ labels:
 
 matrix:
   include:
-    - R_VERSION: release
+    - NAME: full-release
+      R_VERSION: release
       FEATURES: full-functionality
-    - R_VERSION: oldrel
+    - NAME: default-oldrel
+      R_VERSION: oldrel
       FEATURES: default
 
 cache:

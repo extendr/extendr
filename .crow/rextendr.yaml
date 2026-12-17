@@ -22,6 +22,8 @@ when:
 labels:
   agent: thumper
 
+name: rextendr-${R_VERSION}
+
 matrix:
   R_VERSION:
     - release
