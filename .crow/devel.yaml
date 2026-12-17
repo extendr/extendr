@@ -28,10 +28,12 @@ labels:
 
 matrix:
   include:
-    - R_VERSION: devel
+    - NAME: default-devel
+      R_VERSION: devel
       RUST_TOOLCHAIN: stable
       FEATURES: default
-    - R_VERSION: release
+    - NAME: full-release-nightly
+      R_VERSION: release
       RUST_TOOLCHAIN: nightly
       FEATURES: full-functionality
 
