@@ -751,16 +751,13 @@ pub trait Attributes: Types + Length {
     where
         T: IntoIterator,
         T::IntoIter: ExactSizeIterator,
-        T::Item: ToVectorValue + AsRef<str>,
+        T::Item: AsRef<str>,
     {
-        let iter = names.into_iter();
-        let robj = iter.collect::<Robj>();
-        if !robj.is_vector() && !robj.is_pairlist() {
-            Err(Error::ExpectedVector(robj))
-        } else if robj.len() != self.len() {
-            Err(Error::NamesLengthMismatch(robj))
+        let names = names.into_iter().collect::<Strings>();
+        if names.len() != self.len() {
+            Err(Error::NamesLengthMismatch(names.into()))
         } else {
-            self.set_attrib(Symbol::names(), robj)
+            self.set_attrib(Symbol::names(), names)
         }
     }
 
@@ -833,10 +830,9 @@ pub trait Attributes: Types + Length {
     where
         T: IntoIterator,
         T::IntoIter: ExactSizeIterator,
-        T::Item: ToVectorValue + AsRef<str>,
+        T::Item: AsRef<str>,
     {
-        let iter = class.into_iter();
-        self.set_attrib(Symbol::class(), iter.collect::<Robj>())
+        self.set_attrib(Symbol::class(), class.into_iter().collect::<Strings>())
     }
 
     /// Return true if this object has this class attribute.
