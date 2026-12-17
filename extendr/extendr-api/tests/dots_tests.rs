@@ -1,6 +1,7 @@
 #![cfg(r_4_6)]
 use extendr_api::{
     dots::{Dot, Dots},
+    eval_string,
     prelude::*,
 };
 

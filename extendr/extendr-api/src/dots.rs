@@ -91,7 +91,6 @@
 //!     Ok(x)
 //! }
 //! ```
-use crate::wrapper::symbol::dots_symbol;
 use crate::{robj::Eval, Environment, Error, GetSexp, Result, Robj, Strings, Symbol};
 use extendr_ffi::dots::R_DotType_t;
 use std::os::raw::c_int;
@@ -224,7 +223,7 @@ impl TryFrom<Robj> for Dots {
 
 impl From<Dots> for Symbol {
     fn from(_: Dots) -> Self {
-        dots_symbol()
+        Symbol::dots()
     }
 }
 
