@@ -21,26 +21,7 @@ export(use_vscode)
 export(vendor_crates)
 export(vendor_pkgs)
 export(write_license_note)
-importFrom(glue,
-  glue,
-  glue_collapse
-)
-importFrom(lifecycle,deprecated)
 importFrom(rlang,
   "%|%",
-  "%||%",
-  .data,
-  .env,
-  as_function,
-  as_label,
-  as_name,
-  caller_env,
-  dots_list,
-  enquo,
-  is_atomic,
-  is_missing,
-  is_na,
-  is_null,
-  names2
+  "%||%"
 )
-importFrom(stringi,stri_replace_all_regex)

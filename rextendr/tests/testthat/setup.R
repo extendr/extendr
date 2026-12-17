@@ -12,6 +12,7 @@ extendr_deps <- list(
     list(git = "https://github.com/extendr/extendr")
   }
 )
+
 options(
   rextendr.extendr_deps = extendr_deps,
   rextendr.extendr_dev_deps = extendr_deps

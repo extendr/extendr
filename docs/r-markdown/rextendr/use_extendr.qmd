@@ -42,7 +42,7 @@ use_extendr(
 
 - **`overwrite`**
 
-  Logical scalar or `NULL` indicating whether the files in the `path` should be overwritten. If `NULL` (default), the function will ask the user whether each file should be overwritten in an interactive session or do nothing in a non-interactive session. If `FALSE` and each file already exists, the function will do nothing. If `TRUE`, all files will be overwritten.
+  Logical scalar or `NULL` indicating whether the files in the `path` should be overwritten. If `NULL` (default), the function will ask the user whether each file should be overwritten in an interactive session or do nothing in a non-interactive session. If `FALSE` and each file already exists, the function will do nothing. If `TRUE`, all files will be overwritten. Existing `DESCRIPTION` fields are overwritten only if `TRUE`.
 
 - **`edition`**
 

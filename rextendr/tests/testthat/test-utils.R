@@ -15,8 +15,8 @@ test_that("find_extendr_crate() errors when there is no Rust crate", {
   expect_error(find_extendr_crate(), "Could not find Rust crate")
 })
 
-
-test_that("`local_quiet_cli()` suppresses cli output in the calling function", {
+# local_quiet_cli -------------------------------------------------------------
+test_that("local_quiet_cli() silences cli output in the calling function", {
   f <- function(quiet) {
     local_quiet_cli(quiet)
     cli::cli_alert_info("hello")
@@ -25,7 +25,7 @@ test_that("`local_quiet_cli()` suppresses cli output in the calling function", {
   expect_no_message(f(quiet = TRUE))
 })
 
-test_that("`local_quiet_cli()` suppresses cli output in functions called by the calling function", {
+test_that("local_quiet_cli() silences cli output in functions it calls", {
   g <- function() cli::cli_alert_info("hello")
   f <- function(quiet) {
     local_quiet_cli(quiet)
@@ -41,6 +41,7 @@ test_that("as_rust_name() replaces invalid characters", {
   expect_identical(as_rust_name("my-pkg"), "my-pkg")
 })
 
+# to_toml ---------------------------------------------------------------------
 test_that("to_toml() writes tables, inline tables, and arrays", {
   toml <- to_toml(
     package = list(name = "pkg", publish = FALSE, version = "0.1.0"),

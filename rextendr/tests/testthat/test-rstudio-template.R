@@ -1,13 +1,12 @@
-test_that("RStudio template generation is correct", {
-  pkg_name <- "extendrtest"
-  tmp <- file.path(tempdir(), pkg_name)
+test_that("create_extendr_package() builds an extendr package", {
+  path <- file.path(withr::local_tempdir(), "extendrtest")
 
-  pkg <- create_extendr_package(
-    tmp,
+  create_extendr_package(
+    path,
     roxygen = TRUE,
     check_name = FALSE,
-    crate_name = pkg_name,
-    lib_name = pkg_name,
+    crate_name = "extendrtest",
+    lib_name = "extendrtest",
     edition = "2021"
   )
 
@@ -26,8 +25,5 @@ test_that("RStudio template generation is correct", {
     "src/rust/src/lib.rs",
     "tools/msrv.R"
   )
-
-  for (file in expected_files) {
-    expect_true(file.exists(file.path(tmp, file)))
-  }
+  expect_all_true(file.exists(file.path(path, expected_files)))
 })

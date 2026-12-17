@@ -4,7 +4,7 @@ slug: update_scaffold
 weight: 11
 extra:
   functions: [update_scaffold]
-  sources: [R/update_scaffold.R]
+  sources: [R/scaffold.R]
 ---
 
 When a new version of extendr or rextendr is released, this function updates relevant scaffolding files to the new specification.
@@ -40,6 +40,7 @@ This function does not touch any build artifacts or files or folders generated w
 - `src/entrypoint.c`
 - `src/Makevars.in`
 - `src/Makevars.win.in`
+- `src/<pkg>-win.def`
 - `cleanup`
 - `cleanup.win`
 - `tools/document.R`

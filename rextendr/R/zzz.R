@@ -16,7 +16,7 @@
           "https://crates.io/api/v1/crates/extendr-api"
         )[[c("crate", "max_stable_version")]]
 
-        if (is.null(res)) {
+        if (rlang::is_null(res)) {
           "*"
         } else {
           res

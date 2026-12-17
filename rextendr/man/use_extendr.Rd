@@ -32,7 +32,7 @@ generated or not.}
 the user whether each file should be overwritten in an interactive session
 or do nothing in a non-interactive session. If \code{FALSE} and each file
 already exists, the function will do nothing. If \code{TRUE}, all files will be
-overwritten.}
+overwritten. Existing \code{DESCRIPTION} fields are overwritten only if \code{TRUE}.}
 
 \item{edition}{String indicating which Rust edition is used; Default \code{"2021"}.}
 }

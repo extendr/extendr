@@ -1,3 +1,47 @@
+# Template files mapped to their destination paths in a generated package
+# fmt: skip
+SCAFFOLD <- c(
+  "entrypoint.c.template"       = "src/entrypoint.c",
+  "Makevars.in.template"        = "src/Makevars.in",
+  "Makevars.win.in.template"    = "src/Makevars.win.in",
+  "cleanup.template"            = "cleanup",
+  "cleanup.win.template"        = "cleanup.win",
+  "_gitignore.template"         = "src/.gitignore",
+  "Cargo.toml.template"         = "src/rust/Cargo.toml",
+  "lib.rs.template"             = "src/rust/src/lib.rs",
+  "win.def.template"            = "src/{pkg_name}-win.def",
+  "extendr-wrappers.R.template" = "R/extendr-wrappers.R",
+  "document.R.template"         = "tools/document.R",
+  "msrv.R.template"             = "tools/msrv.R",
+  "config.R.template"           = "tools/config.R",
+  "configure.template"          = "configure",
+  "configure.win.template"      = "configure.win"
+)
+
+# Templates that users may edit, skipped in update_scaffold()
+SCAFFOLD_USER_OWNED <- c(
+  "_gitignore.template",
+  "Cargo.toml.template",
+  "lib.rs.template",
+  "extendr-wrappers.R.template"
+)
+
+# Generated paths excluded from the package build
+SCAFFOLD_BUILD_IGNORE <- c(
+  "src/.cargo",
+  "src/rust/vendor",
+  "src/rust/target",
+  "src/Makevars",
+  "src/Makevars.win"
+)
+
+# Generated paths excluded from git
+SCAFFOLD_GIT_IGNORE <- c(
+  "src/rust/vendor",
+  "src/Makevars",
+  "src/Makevars.win"
+)
+
 #' Set up a package for use with Rust extendr code
 #'
 #' Create the scaffolding needed to add Rust extendr code to an R package.
@@ -19,7 +63,7 @@
 #'   the user whether each file should be overwritten in an interactive session
 #'   or do nothing in a non-interactive session. If `FALSE` and each file
 #'   already exists, the function will do nothing. If `TRUE`, all files will be
-#'   overwritten.
+#'   overwritten. Existing `DESCRIPTION` fields are overwritten only if `TRUE`.
 #' @param edition String indicating which Rust edition is used; Default `"2021"`.
 #'
 #' @return A logical value (invisible) indicating whether any package files were
@@ -60,120 +104,68 @@ use_extendr <- function(
   overwrite = NULL,
   edition = c("2021", "2018")
 ) {
-  check_string(path, class = "rextendr_error")
-  check_string(crate_name, allow_null = TRUE, class = "rextendr_error")
-  check_string(lib_name, allow_null = TRUE, class = "rextendr_error")
-  check_bool(quiet, class = "rextendr_error")
-  check_bool(overwrite, allow_null = TRUE, class = "rextendr_error")
+  check_string(path)
+  check_string(crate_name, allow_null = TRUE)
+  check_string(lib_name, allow_null = TRUE)
+  check_bool(quiet)
+  check_bool(overwrite, allow_null = TRUE)
   local_quiet_cli(quiet)
 
-  edition <- rlang::arg_match(edition, error_call = rlang::caller_call())
+  edition <- rlang::arg_match(edition)
 
   if (!interactive()) {
     overwrite <- overwrite %||% FALSE
   }
 
-  # Root path computed from user input
-  root_path <- try_get_normalized_path(
-    function() rprojroot::find_package_root_file(path = path)
-  )
-  # Root path computed from `{usethis}`
-  usethis_proj_path <- try_get_proj_path()
+  # move to project root
+  usethis::local_project(path, quiet = quiet)
 
-  # If they do not match, something is off, try to set up temporary project
-  if (!isTRUE(root_path == usethis_proj_path)) {
-    usethis::local_project(path, quiet = quiet)
+  # update description
+  if (!file.exists("DESCRIPTION")) {
+    cli::cli_abort("DESCRIPTION not found at {.path {path}}")
   }
 
-  # Check project path once again
-  usethis_proj_path <- try_get_proj_path()
-  # Check what is current working directory
-  curr_path <- try_get_normalized_path(getwd)
+  D <- desc::desc()
+  cannot_overwrite <- !rlang::is_true(overwrite)
 
-  # If they do not match, let's temporarily change working directory
-  if (!isTRUE(curr_path == usethis_proj_path)) {
-    withr::local_dir(usethis_proj_path)
-  }
-
-  # At this point, our working directory is at the project root and
-  # we have an active `{usethis}` project
-
-  rextendr_setup()
-
-  pkg_name <- pkg_name()
-  mod_name <- as_valid_rust_name(pkg_name)
-
-  if (is.null(crate_name)) {
-    crate_name <- mod_name
+  if (D$has_fields("Config/rextendr/version") && cannot_overwrite) {
+    cli::cli_alert("{.field Config/rextendr/version} already set. Skipping.")
   } else {
-    throw_if_invalid_rust_name(crate_name)
-  }
-
-  if (is.null(lib_name)) {
-    lib_name <- mod_name
-  } else {
-    throw_if_invalid_rust_name(lib_name)
-  }
-
-  src_dir <- rprojroot::find_package_root_file("src")
-  r_dir <- rprojroot::find_package_root_file("R")
-
-  if (!dir.exists(r_dir)) {
-    dir.create(r_dir)
-    cli::cli_alert_success("Creating {.file {pretty_rel_path(r_dir, path)}}.")
-  }
-
-  rust_src_dir <- file.path(src_dir, "rust", "src")
-  if (!dir.exists(rust_src_dir)) {
-    dir.create(rust_src_dir, recursive = TRUE)
+    pkg_ver <- as.character(utils::packageVersion("rextendr"))
+    D$set("Config/rextendr/version" = pkg_ver)
     cli::cli_alert_success(
-      "Creating {.file {pretty_rel_path(rust_src_dir, path)}}."
+      "Setting {.field Config/rextendr/version} to {.str {pkg_ver}}."
     )
   }
 
-  use_rextendr_template(
-    "entrypoint.c.template",
-    save_as = file.path("src", "entrypoint.c"),
-    overwrite = overwrite,
-    data = list(mod_name = mod_name)
-  )
+  if (D$has_fields("SystemRequirements") && cannot_overwrite) {
+    cli::cli_alert("{.field SystemRequirements} already set. Skipping.")
+  } else {
+    sys_req <- as.character(glue::glue(SYSREQ, msrv = MSRV))
+    D$set("SystemRequirements" = sys_req)
+    cli::cli_alert_success(
+      "Setting {.field SystemRequirements} to {.str {sys_req}}."
+    )
+  }
 
-  use_rextendr_template(
-    "Makevars.in.template",
-    save_as = file.path("src", "Makevars.in"),
-    overwrite = overwrite,
-    data = list(lib_name = lib_name)
-  )
+  if (D$has_dep("R", "Depends") && cannot_overwrite) {
+    cli::cli_alert("{.field Depends} on R already set. Skipping.")
+  } else {
+    r_dep <- as.character(glue::glue(">= {R_MIN}"))
+    D$set_dep("R", "Depends", r_dep)
+    cli::cli_alert_success("Setting {.field Depends} to {.str R ({r_dep})}.")
+  }
 
-  use_rextendr_template(
-    "Makevars.win.in.template",
-    save_as = file.path("src", "Makevars.win.in"),
-    overwrite = overwrite,
-    data = list(lib_name = lib_name)
-  )
+  D$write()
 
-  use_rextendr_template(
-    "cleanup.template",
-    save_as = file.path("cleanup"),
-    overwrite = overwrite
-  )
+  pkg_name <- D$get_field("Package")
+  mod_name <- as_rust_name(pkg_name)
+  crate_name <- crate_name %||% mod_name
+  lib_name <- lib_name %||% mod_name
+  check_rust_name(crate_name)
+  check_rust_name(lib_name)
 
-  use_rextendr_template(
-    "cleanup.win.template",
-    save_as = file.path("cleanup.win"),
-    overwrite = overwrite
-  )
-
-  use_rextendr_template(
-    "_gitignore.template",
-    save_as = file.path("src", ".gitignore"),
-    overwrite = overwrite
-  )
-
-  # fetch extendr-api version from options
-  # this is defined in zzz.R
-  # defaults to latest stable version or falls back to "*"
-  extendr_api_version <- options("rextendr.extendr_deps")[[1]][["extendr-api"]]
+  extendr_api_version <- getOption("rextendr.extendr_deps")[["extendr-api"]]
 
   cargo_toml_content <- to_toml(
     package = list(
@@ -181,7 +173,7 @@ use_extendr <- function(
       publish = FALSE,
       version = "0.1.0",
       edition = edition,
-      `rust-version` = "1.65"
+      `rust-version` = MSRV
     ),
     lib = list(
       `crate-type` = array("staticlib", 1),
@@ -196,214 +188,153 @@ use_extendr <- function(
     )
   )
 
-  use_rextendr_template(
-    "Cargo.toml.template",
-    save_as = file.path("src", "rust", "Cargo.toml"),
-    overwrite = overwrite,
-    data = list(cargo_toml_content = cargo_toml_content)
+  scaffold_data <- list(
+    cargo_toml_content = cargo_toml_content,
+    lib_name = lib_name,
+    mod_name = mod_name,
+    pkg_name = pkg_name
   )
 
-  use_rextendr_template(
-    "lib.rs.template",
-    save_as = file.path("src", "rust", "src", "lib.rs"),
-    overwrite = overwrite,
-    data = list(mod_name = mod_name)
+  # create scaffold directories
+  walk(
+    unique(dirname(SCAFFOLD)),
+    dir.create,
+    recursive = TRUE,
+    showWarnings = FALSE
   )
 
-  use_rextendr_template(
-    "win.def.template",
-    save_as = file.path("src", paste0(pkg_name, "-win.def")),
-    overwrite = overwrite,
-    data = list(mod_name = mod_name)
-  )
-
-  use_rextendr_template(
-    "extendr-wrappers.R.template",
-    save_as = file.path("R", "extendr-wrappers.R"),
-    overwrite = FALSE,
-    data = list(pkg_name = pkg_name)
-  )
-
-  # create tools directory if it does not exist
-  if (!dir.exists("tools")) {
-    dir.create("tools")
+  for (template in names(SCAFFOLD)) {
+    is_wrapper <- template == "extendr-wrappers.R.template"
+    use_rextendr_template(
+      template,
+      save_as = glue::glue(SCAFFOLD[[template]]),
+      overwrite = if (is_wrapper) FALSE else overwrite,
+      data = scaffold_data
+    )
   }
 
-  use_rextendr_template(
-    "document.R.template",
-    save_as = file.path("tools", "document.R"),
-    overwrite = overwrite,
-    data = list(mod_name = mod_name)
-  )
-
-  # add msrv.R template
-  use_rextendr_template(
-    "msrv.R.template",
-    save_as = file.path("tools", "msrv.R"),
-    overwrite = overwrite
-  )
-
-  # add config.R template
-  use_rextendr_template(
-    "config.R.template",
-    save_as = file.path("tools", "config.R"),
-    overwrite = overwrite
-  )
-
-  # add configure and configure.win templates
-  use_rextendr_template(
-    "configure.template",
-    save_as = "configure",
-    overwrite = overwrite
-  )
-
-  use_rextendr_template(
-    "configure.win.template",
-    save_as = "configure.win",
-    overwrite = overwrite
-  )
-
   # create settings.json file when running in VS Code or Positron
-  ide_envvars <- Sys.getenv(c(
-    "VSCODE_PID",
-    "VSCODE_CWD",
-    "VSCODE_IPC_HOOK_CLI",
-    "POSITRON",
-    "POSITRON_LONG_VERSION",
-    "POSITRON_MODE",
-    "POSITRON_VERSION"
-  ))
-  if (
-    any(nzchar(ide_envvars)) || tolower(Sys.getenv("TERM_PROGRAM")) == "vscode"
-  ) {
+  ide_envvars <- Sys.getenv(IDE_ENVVARS)
+  term_program <- tolower(Sys.getenv("TERM_PROGRAM"))
+  if (any(nzchar(ide_envvars)) || term_program == "vscode") {
     use_vscode()
   }
 
-  # configure needs to be made executable
-  # ignore for Windows
-  if (.Platform[["OS.type"]] == "unix") {
+  # configure needs to be made executable (ignore for Windows)
+  if (!is_windows()) {
     Sys.chmod("configure", "0755")
   }
 
-  # Set the minimum version of R to 4.2 which is 64 bit
-  usethis::use_package("R", "Depends", "4.2")
+  usethis::use_build_ignore(SCAFFOLD_BUILD_IGNORE)
+  usethis::use_git_ignore(SCAFFOLD_GIT_IGNORE)
 
-  # the temporary cargo directory must be ignored
-  usethis::use_build_ignore("src/.cargo")
-
-  # ensure that the vendor directory is ignored
-  usethis::use_build_ignore(
-    file.path("src", "rust", "vendor")
-  )
-
-  usethis::use_git_ignore(
-    file.path("src", "rust", "vendor")
-  )
-
-  # ensure that the target directory is ignored
-  usethis::use_build_ignore(
-    file.path("src", "rust", "target")
-  )
-
-  # the src/Makevars should be created each time the package
-  # is built. This is handled via the configure file
-  usethis::use_build_ignore("src/Makevars")
-  usethis::use_git_ignore("src/Makevars")
-  usethis::use_build_ignore("src/Makevars.win")
-  usethis::use_git_ignore("src/Makevars.win")
-
-  cli::cli_alert_success(
-    "Finished configuring {.pkg extendr} for package {.pkg {pkg_name}}."
-  )
-  cli::cli_ul(
-    c(
-      "Please run {.fun devtools::document} for changes to take effect."
-    )
-  )
-  # encourage use of use_extendr__badge
-  cli::cli_alert_info(
-    "Call {.fn use_extendr_badge} to add an extendr badge to your {.file README}"
-  )
+  cli::cli_bullets(c(
+    "v" = "Finished configuring {.pkg extendr} for package {.pkg {pkg_name}}.",
+    "*" = "Please run {.fun devtools::document} for changes to take effect.",
+    "i" = "Call {.fn use_extendr_badge} to add an extendr badge to your {.file README}"
+  ))
 
   invisible(TRUE)
 }
 
-try_get_normalized_path <- function(path_fn) {
-  tryCatch(
-    normalizePath(path_fn(), winslash = "/", mustWork = FALSE),
-    error = function(e) NA
-  )
-}
-
-try_get_proj_path <- function() {
-  try_get_normalized_path(usethis::proj_get)
-}
-
-#' Convert R package name into equivalent valid Rust name.
+#' Update extendr scaffolding
 #'
-#' @param name \[ character(n) \] R names to convert.
-#' @return \[ character(n) \] Equivalent Rust name (if exists), otherwise `NA`.
-#' @noRd
-as_valid_rust_name <- function(name) {
-  rust_name <- stringi::stri_replace_all_regex(name, "[^\\w-]", "_")
-  if (stringi::stri_detect_regex(rust_name, "^\\d")) {
-    rust_name <- paste0("_", rust_name)
+#' When a new version of extendr or rextendr is released, this function updates
+#' relevant scaffolding files to the new specification.
+#'
+#' @inheritParams use_extendr
+#'
+#' @return a logical scalar indicating whether scaffold updating was successful
+#'
+#' @details This function does not touch any build artifacts or files or folders
+#'   generated when vendoring cargo. Cargo.lock and Cargo.toml are also left
+#'   unchanged. Only the following files are re-written:
+#'
+#'   - `src/entrypoint.c`
+#'   - `src/Makevars.in`
+#'   - `src/Makevars.win.in`
+#'   - `src/<pkg>-win.def`
+#'   - `cleanup`
+#'   - `cleanup.win`
+#'   - `tools/document.R`
+#'   - `tools/msrv.R`
+#'   - `tools/config.R`
+#'   - `configure`
+#'   - `configure.win`
+#'
+#'   Note that deprecated scaffolding files are also deleted.
+#'
+#'   After updating these files, `update_scaffold()` will print a message that
+#'   explains what to do next to get your package up-to-date with the latest
+#'   versions of extendr and rextendr (provided `quiet = FALSE`, anyway). That
+#'   will typically include handling dependency resolution, updating Cargo.toml
+#'   and Cargo.lock, and vendoring crates for CRAN compliance. Usually, this
+#'   will be accompanied by a more detailed blog post explaining the update
+#'   process.
+#'
+#' @export
+update_scaffold <- function(
+  path = ".",
+  lib_name = NULL,
+  quiet = FALSE
+) {
+  check_string(path)
+  check_string(lib_name, allow_null = TRUE)
+  check_bool(quiet)
+  local_quiet_cli(quiet)
+
+  usethis::local_project(path, quiet = quiet)
+
+  if (!file.exists("DESCRIPTION")) {
+    cli::cli_abort("DESCRIPTION not found at {.path {path}}")
   }
-  throw_if_invalid_rust_name(rust_name)
-  rust_name
-}
 
-#' Verifies if a function argument is a valid Rust name.
-#'
-#' @param name \[ string \] Tested caller function argument.
-#' @param call \[ env \] Environment of the caller, passed to `cli::cli_abort()`.
-#' @noRd
-throw_if_invalid_rust_name <- function(name, call = caller_env()) {
-  quo <- rlang::enquo(name) # nolint: object_usage_linter
-  # We require the name starts with a letter,
-  # ends with a letter or digit,
-  # and contains only alphanumeric ASCII chars, `-` or `_`.
-  if (
-    !rlang::is_scalar_character(name) ||
-      !stringi::stri_detect_regex(name, "^[A-z][\\A-z0-9_-]*[A-z0-9]$")
-  ) {
-    cli::cli_abort(
-      c(
-        "Argument {.arg {as_name(quo)}} is invalid.",
-        "!" = "{.code {as_label(name)}} cannot be used as Rust package or library name."
-      ),
-      call = call,
-      class = "rextendr_error"
+  D <- desc::desc()
+  pkg_name <- D$get_field("Package")
+  mod_name <- as_rust_name(pkg_name)
+  lib_name <- lib_name %||% mod_name
+  check_rust_name(lib_name)
+
+  for (template in setdiff(names(SCAFFOLD), SCAFFOLD_USER_OWNED)) {
+    use_rextendr_template(
+      template,
+      save_as = glue::glue(SCAFFOLD[[template]]),
+      overwrite = TRUE,
+      data = list(lib_name = lib_name, mod_name = mod_name)
     )
   }
+
+  # remove deprecated scaffolding
+  unlink(file.path("src", "rust", c("document.c", "document.rs")))
+
+  extendr_version <- getOption("rextendr.extendr_deps")[["extendr-api"]]
+  cli::cli_bullets(c(
+    "v" = "Scaffolding updated.",
+    "!" = "If your library name differs from the package name, re-run {.fn update_scaffold} with {.arg lib_name}.",
+    "!" = "Check that {.file src/rust/Cargo.toml} sets {.code crate-type = [\"staticlib\"]}.",
+    "i" = "Next, run in order:",
+    " " = "{.code rextendr::use_crate(\"extendr-api\", version = \"{extendr_version}\")}",
+    " " = "{.code rextendr::vendor_crates()}",
+    " " = "{.code devtools::document()}"
+  ))
+
+  invisible(TRUE)
 }
-#' Write templates from `inst/templates`
-#'
-#' `use_rextendr_template()` is a wrapper around `usethis::use_template()` when
-#' `overwrite` is `NULL` and otherwise implements a simple version of `use_template()`.
-#'
-#' @inheritParams usethis::use_template
-#' @inheritParams use_extendr
-#' @param overwrite Logical scalar or `NULL` indicating whether the file in the `path` should be overwritten.
-#' If `FALSE` and the file already exists, the function will do nothing.
-#' If `NULL`, the function will ask the user whether the file should
-#' be overwritten in an interactive session or do nothing in a non-interactive session.
-#' Otherwise, the file will be overwritten.
-#' @noRd
+
 use_rextendr_template <- function(
   template,
   save_as = template,
   data = list(),
   overwrite = NULL
 ) {
-  if (isFALSE(overwrite) && file.exists(save_as)) {
+  if (rlang::is_false(overwrite) && file.exists(save_as)) {
     cli::cli_alert(
       "File {.path {save_as}} already exists. Skip writing the file."
     )
     return(invisible(NULL))
   }
 
-  if (isTRUE(overwrite)) {
+  if (rlang::is_true(overwrite)) {
     unlink(save_as)
   }
 
@@ -414,10 +345,4 @@ use_rextendr_template <- function(
     open = FALSE,
     package = "rextendr"
   )
-}
-
-
-pkg_name <- function(path = ".") {
-  x <- desc::desc(rprojroot::find_package_root_file("DESCRIPTION", path = path))
-  x$get("Package")
 }
