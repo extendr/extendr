@@ -4,7 +4,7 @@ slug: cargo
 weight: 1
 extra:
   functions: [cargo]
-  sources: [R/run-cargo.R]
+  sources: [R/cargo.R]
 ---
 
 Call the `cargo` command line tool from R. This function delegates to `processx::run("cargo")` enabling calls such as `cargo("test")` or `cargo("check")`.

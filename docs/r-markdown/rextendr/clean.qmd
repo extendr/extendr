@@ -4,7 +4,7 @@ slug: clean
 weight: 2
 extra:
   functions: [clean]
-  sources: [R/clean.R]
+  sources: [R/cargo-clean.R]
 ---
 
 Removes Rust binaries (such as `.dll`/`.so` libraries), C wrapper object files, invokes `cargo clean` to reset cargo target directory (found by default at `pkg_root/src/rust/target/`). Useful when Rust code should be recompiled from scratch.

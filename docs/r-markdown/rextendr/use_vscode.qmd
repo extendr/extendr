@@ -4,7 +4,7 @@ slug: use_vscode
 weight: 17
 extra:
   functions: [use_positron, use_vscode]
-  sources: [R/use_vscode.R]
+  sources: [R/use-vscode.R]
 ---
 
 This creates a `.vscode` folder (if needed) and populates it with a `settings.json` template. If already exists, it will be updated to include the `rust-analyzer.linkedProjects` setting.

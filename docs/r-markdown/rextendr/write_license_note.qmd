@@ -4,7 +4,7 @@ slug: write_license_note
 weight: 19
 extra:
   functions: [write_license_note]
-  sources: [R/license_note.R]
+  sources: [R/use-license-note.R]
   lifecycle: experimental
 ---
 

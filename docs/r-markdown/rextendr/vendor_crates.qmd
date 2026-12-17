@@ -4,7 +4,7 @@ slug: vendor_crates
 weight: 18
 extra:
   functions: [vendor_crates, vendor_pkgs]
-  sources: [R/cran-compliance.R]
+  sources: [R/cargo-vendor.R]
   lifecycle: deprecated
 ---
 

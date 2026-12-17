@@ -4,7 +4,7 @@ slug: use_crate
 weight: 13
 extra:
   functions: [use_crate]
-  sources: [R/use_crate.R]
+  sources: [R/cargo-add.R]
 ---
 
 Analogous to `usethis::use_package()` but for crate dependencies.

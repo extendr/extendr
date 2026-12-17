@@ -4,7 +4,7 @@ slug: rust_eval
 weight: 8
 extra:
   functions: [rust_eval]
-  sources: [R/eval.R]
+  sources: [R/rust-eval.R]
 ---
 
 Compile and evaluate one or more Rust expressions. If the last expression in the Rust code returns a value (i.e., does not end with `;`), then this value is returned to R. The value returned does not need to be of type `Robj`, as long as it can be cast into this type with `.into()`. This conversion is done automatically, so you don't have to worry about it in your code.

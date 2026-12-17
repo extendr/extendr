@@ -56,66 +56,66 @@ update_scaffold <- function(
   }
 
   use_rextendr_template(
-    "entrypoint.c",
+    "entrypoint.c.template",
     save_as = file.path("src", "entrypoint.c"),
     overwrite = TRUE,
     data = list(mod_name = mod_name)
   )
 
   use_rextendr_template(
-    "Makevars.in",
+    "Makevars.in.template",
     save_as = file.path("src", "Makevars.in"),
     overwrite = TRUE,
     data = list(lib_name = lib_name)
   )
 
   use_rextendr_template(
-    "Makevars.win.in",
+    "Makevars.win.in.template",
     save_as = file.path("src", "Makevars.win.in"),
     overwrite = TRUE,
     data = list(lib_name = lib_name)
   )
 
   use_rextendr_template(
-    "cleanup",
+    "cleanup.template",
     save_as = file.path("cleanup"),
     overwrite = TRUE
   )
 
   use_rextendr_template(
-    "cleanup.win",
+    "cleanup.win.template",
     save_as = file.path("cleanup.win"),
     overwrite = TRUE
   )
 
   use_rextendr_template(
-    "document.R",
+    "document.R.template",
     save_as = file.path("tools", "document.R"),
     overwrite = TRUE,
     data = list(mod_name = mod_name)
   )
 
   use_rextendr_template(
-    "msrv.R",
+    "msrv.R.template",
     save_as = file.path("tools", "msrv.R"),
     overwrite = TRUE
   )
 
   use_rextendr_template(
-    "config.R",
+    "config.R.template",
     save_as = file.path("tools", "config.R"),
     overwrite = TRUE
   )
 
   # add configure and configure.win templates
   use_rextendr_template(
-    "configure",
+    "configure.template",
     save_as = "configure",
     overwrite = TRUE
   )
 
   use_rextendr_template(
-    "configure.win",
+    "configure.win.template",
     save_as = "configure.win",
     overwrite = TRUE
   )

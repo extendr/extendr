@@ -106,12 +106,12 @@ test_that("use_rextendr_template() can overwrite existing files", {
   local_quiet_cli(TRUE)
 
   use_rextendr_template(
-    "Makevars.in",
+    "Makevars.in.template",
     save_as = file_path,
     data = list(lib_name = "foo")
   )
   use_rextendr_template(
-    "Makevars.in",
+    "Makevars.in.template",
     save_as = file_path,
     overwrite = TRUE,
     data = list(lib_name = "bar")

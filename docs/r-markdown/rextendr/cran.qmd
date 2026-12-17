@@ -4,7 +4,7 @@ slug: cran
 weight: 3
 extra:
   functions: [cran]
-  sources: [R/cran-compliance.R]
+  sources: [R/cargo-vendor.R]
 ---
 
 R packages developed using extendr are not immediately ready to be published to CRAN. The extendr package template ensures that CRAN publication is (farily) painless.

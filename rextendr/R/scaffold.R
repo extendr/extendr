@@ -132,40 +132,40 @@ use_extendr <- function(
   }
 
   use_rextendr_template(
-    "entrypoint.c",
+    "entrypoint.c.template",
     save_as = file.path("src", "entrypoint.c"),
     overwrite = overwrite,
     data = list(mod_name = mod_name)
   )
 
   use_rextendr_template(
-    "Makevars.in",
+    "Makevars.in.template",
     save_as = file.path("src", "Makevars.in"),
     overwrite = overwrite,
     data = list(lib_name = lib_name)
   )
 
   use_rextendr_template(
-    "Makevars.win.in",
+    "Makevars.win.in.template",
     save_as = file.path("src", "Makevars.win.in"),
     overwrite = overwrite,
     data = list(lib_name = lib_name)
   )
 
   use_rextendr_template(
-    "cleanup",
+    "cleanup.template",
     save_as = file.path("cleanup"),
     overwrite = overwrite
   )
 
   use_rextendr_template(
-    "cleanup.win",
+    "cleanup.win.template",
     save_as = file.path("cleanup.win"),
     overwrite = overwrite
   )
 
   use_rextendr_template(
-    "_gitignore",
+    "_gitignore.template",
     save_as = file.path("src", ".gitignore"),
     overwrite = overwrite
   )
@@ -204,21 +204,21 @@ use_extendr <- function(
   )
 
   use_rextendr_template(
-    "lib.rs",
+    "lib.rs.template",
     save_as = file.path("src", "rust", "src", "lib.rs"),
     overwrite = overwrite,
     data = list(mod_name = mod_name)
   )
 
   use_rextendr_template(
-    "win.def",
+    "win.def.template",
     save_as = file.path("src", paste0(pkg_name, "-win.def")),
     overwrite = overwrite,
     data = list(mod_name = mod_name)
   )
 
   use_rextendr_template(
-    "extendr-wrappers.R",
+    "extendr-wrappers.R.template",
     save_as = file.path("R", "extendr-wrappers.R"),
     overwrite = FALSE,
     data = list(pkg_name = pkg_name)
@@ -230,7 +230,7 @@ use_extendr <- function(
   }
 
   use_rextendr_template(
-    "document.R",
+    "document.R.template",
     save_as = file.path("tools", "document.R"),
     overwrite = overwrite,
     data = list(mod_name = mod_name)
@@ -238,27 +238,27 @@ use_extendr <- function(
 
   # add msrv.R template
   use_rextendr_template(
-    "msrv.R",
+    "msrv.R.template",
     save_as = file.path("tools", "msrv.R"),
     overwrite = overwrite
   )
 
   # add config.R template
   use_rextendr_template(
-    "config.R",
+    "config.R.template",
     save_as = file.path("tools", "config.R"),
     overwrite = overwrite
   )
 
   # add configure and configure.win templates
   use_rextendr_template(
-    "configure",
+    "configure.template",
     save_as = "configure",
     overwrite = overwrite
   )
 
   use_rextendr_template(
-    "configure.win",
+    "configure.win.template",
     save_as = "configure.win",
     overwrite = overwrite
   )

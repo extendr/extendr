@@ -4,7 +4,7 @@ slug: eng_extendr
 weight: 5
 extra:
   functions: [eng_extendr, eng_extendrsrc]
-  sources: [R/knitr_engine.R]
+  sources: [R/knitr-engine.R]
 ---
 
 Two knitr engines that enable code chunks of type `extendr` (individual Rust statements to be evaluated via [`rust_eval()`](@/rextendr/rust_eval.md)) and `extendrsrc` (Rust functions or classes that will be exported to R via [`rust_source()`](@/rextendr/rust_source.md)).

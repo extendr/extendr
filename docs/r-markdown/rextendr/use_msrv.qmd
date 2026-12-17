@@ -4,7 +4,7 @@ slug: use_msrv
 weight: 16
 extra:
   functions: [use_msrv]
-  sources: [R/use_msrv.R]
+  sources: [R/use-msrv.R]
 ---
 
 `use_msrv()` sets the minimum supported rust version for your R package.

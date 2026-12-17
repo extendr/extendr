@@ -88,7 +88,7 @@ use_vscode <- function(quiet = FALSE, overwrite = NULL) {
     )
   } else {
     use_rextendr_template(
-      "settings.json",
+      "settings.json.template",
       save_as = settings_path,
       overwrite = overwrite
     )

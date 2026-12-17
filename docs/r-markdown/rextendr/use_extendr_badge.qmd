@@ -4,7 +4,7 @@ slug: use_extendr_badge
 weight: 15
 extra:
   functions: [use_extendr_badge]
-  sources: [R/badge.R]
+  sources: [R/use-badge.R]
 ---
 
 Add the version of extendr being used by an R package to its README.
