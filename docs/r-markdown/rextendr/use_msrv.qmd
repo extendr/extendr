@@ -1,7 +1,7 @@
 ---
 title: Set the minimum supported rust version (MSRV)
 slug: use_msrv
-weight: 13
+weight: 15
 extra:
   functions: [use_msrv]
   sources: [R/use-msrv.R]

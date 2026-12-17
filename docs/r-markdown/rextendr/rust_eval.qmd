@@ -1,7 +1,7 @@
 ---
 title: Evaluate Rust code
 slug: rust_eval
-weight: 6
+weight: 7
 extra:
   functions: [rust_eval]
   sources: [R/rust-eval.R]
@@ -27,7 +27,7 @@ rust_eval(code, env = parent.frame(), ...)
 
 - **`...`**
 
-  Other parameters handed off to [`rust_function()`](@/rextendr/rust_source.md).
+  Other parameters handed off to [`rust_function()`](@/rextendr/rust_function.md).
 
 ## Value
 

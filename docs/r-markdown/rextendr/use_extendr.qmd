@@ -1,7 +1,7 @@
 ---
 title: Set up a package for use with Rust extendr code
 slug: use_extendr
-weight: 11
+weight: 13
 extra:
   functions: [use_extendr]
   sources: [R/scaffold.R]

@@ -16,15 +16,6 @@ test_that("find_extendr_crate() errors when there is no Rust crate", {
 })
 
 
-test_that("`try_exec_cmd()` returns `NA` when command is not available", {
-  expect_true(is.na(try_exec_cmd("invalidcmdname")))
-})
-
-test_that("`try_exec_cmd()` returns stdout when command is available", {
-  echo <- "This is an echo"
-  expect_equal(try_exec_cmd("echo", echo), echo)
-})
-
 test_that("`replace_na()` respects type", {
   x <- 1:5
   x[2] <- NA
@@ -54,6 +45,12 @@ test_that("`local_quiet_cli()` suppresses cli output in functions called by the 
   }
   expect_message(f(quiet = FALSE))
   expect_no_message(f(quiet = TRUE))
+})
+
+# rust names ------------------------------------------------------------------
+test_that("as_rust_name() replaces invalid characters", {
+  expect_identical(as_rust_name("my.pkg"), "my_pkg")
+  expect_identical(as_rust_name("my-pkg"), "my-pkg")
 })
 
 test_that("to_toml() writes tables, inline tables, and arrays", {

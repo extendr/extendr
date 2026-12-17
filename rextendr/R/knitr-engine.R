@@ -42,7 +42,7 @@ eng_impl <- function(options, extendr_engine) {
   rlang::check_installed("knitr")
 
   # code to output to html
-  code_out <- glue_collapse(options$code, sep = "\n")
+  code_out <- glue::glue_collapse(options$code, sep = "\n")
 
   # wrap up source code in rust syntax
   options$engine <- "rust"
@@ -50,7 +50,7 @@ eng_impl <- function(options, extendr_engine) {
   # default chunk output
   out <- ""
   # skip compilation when eval is false
-  if (isFALSE(options$eval)) {
+  if (rlang::is_false(options$eval)) {
     return(knitr::engine_output(options, code_out, out))
   }
 
@@ -60,7 +60,7 @@ eng_impl <- function(options, extendr_engine) {
   } else {
     code <- options$code
   }
-  code <- glue_collapse(code, sep = "\n")
+  code <- glue::glue_collapse(code, sep = "\n")
 
   # engine.opts is a list of arguments to be passed to rust_eval, e.g.
   # engine.opts = list(dependencies = list(`pulldown-cmark` = "0.8"))
@@ -76,7 +76,7 @@ eng_impl <- function(options, extendr_engine) {
   compiled_code <- rlang::try_fetch(
     do.call(extendr_engine, c(list(code = code), opts)),
     system_command_status_error = function(cnd) {
-      if (!isTRUE(options$error)) {
+      if (!rlang::is_true(options$error)) {
         rlang::cnd_signal(cnd)
       }
       cnd
@@ -90,7 +90,7 @@ eng_impl <- function(options, extendr_engine) {
       result <- withVisible(
         compiled_code()
       )
-      if (isTRUE(result$visible)) {
+      if (rlang::is_true(result$visible)) {
         print(result$value)
       }
     })

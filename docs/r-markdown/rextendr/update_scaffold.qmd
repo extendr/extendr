@@ -1,7 +1,7 @@
 ---
 title: Update extendr scaffolding
 slug: update_scaffold
-weight: 9
+weight: 11
 extra:
   functions: [update_scaffold]
   sources: [R/update_scaffold.R]

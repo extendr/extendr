@@ -40,9 +40,8 @@ rust_sitrep <- function() {
     # ----------------
     #
     # stable-x86_64-pc-windows-msvc (default)
-    host <- try_exec_cmd("rustup", "show") |>
-      stringi::stri_sub(from = 15L) |>
-      vctrs::vec_slice(1L)
+    host <- try_exec_cmd("rustup", "show")[1L] |>
+      stringi::stri_sub(from = 15L)
 
     # > rustup toolchain list
     # stable-x86_64-pc-windows-msvc
@@ -60,14 +59,14 @@ rust_sitrep <- function() {
     candidate_toolchains <- NULL
 
     if (rlang::is_empty(toolchains)) {
-      missing_toolchain <- glue("stable-{host}")
+      missing_toolchain <- glue::glue("stable-{host}")
     } else {
       default_toolchain_index <- stringi::stri_detect_fixed(
         toolchains,
         "default"
       )
       if (
-        isTRUE(stringi::stri_detect_fixed(
+        rlang::is_true(stringi::stri_detect_fixed(
           toolchains[default_toolchain_index],
           host
         ))
@@ -80,11 +79,11 @@ rust_sitrep <- function() {
           default_toolchain_index
         ])
         candidates <- stringi::stri_detect_fixed(toolchains, host)
-        if (!all(is.na(candidates)) && any(candidates)) {
+        if (rlang::is_true(any(candidates))) {
           candidate_toolchains <- toolchains[candidates]
           toolchains[candidates] <- cli::col_yellow(toolchains[candidates])
         } else {
-          missing_toolchain <- glue("stable-{host}")
+          missing_toolchain <- glue::glue("stable-{host}")
         }
       }
     }
@@ -92,20 +91,16 @@ rust_sitrep <- function() {
     msgs <- c(
       msgs,
       "i" = "host: {host}",
-      "i" = if (length(toolchains) > 0) {
-        "toolchain{?s}: {toolchains}"
-      } else {
-        NULL
-      }
+      "i" = if (!rlang::is_empty(toolchains)) "toolchain{?s}: {toolchains}"
     )
 
-    if (!is.null(candidate_toolchains)) {
+    if (!rlang::is_null(candidate_toolchains)) {
       msgs <- c(
         msgs,
         "!" = "{?This/One of these} toolchain{?s} should be default: {.strong {candidate_toolchains}}",
         "i" = "Run e.g. {.code rustup default {candidate_toolchains[1]}}"
       )
-    } else if (!is.null(missing_toolchain)) {
+    } else if (!rlang::is_null(missing_toolchain)) {
       msgs <- c(
         msgs,
         "!" = "Toolchain {.strong {missing_toolchain}} is required to be installed and set as default",
@@ -125,7 +120,7 @@ rust_sitrep <- function() {
 
       # On machines other than Windows, the target should match the host exactly.
       # On Windows, the target is GNU.
-      if (.Platform[["OS.type"]] == "windows") {
+      if (is_windows()) {
         expected_target <- stringi::stri_replace_first_regex(
           host,
           pattern = "-[a-z]+$",
@@ -177,9 +172,21 @@ get_version <- function(cmd) {
   # cargo --version
   # cargo x.yy.z (ninehashs YYYY-MM-DD)
   output <- try_exec_cmd(cmd, "--version")
-  if (is.na(output)) {
+  if (rlang::is_na(output)) {
     NA_character_
   } else {
     stringi::stri_trim_both(stringi::stri_sub(output, nchar(cmd) + 1L))
+  }
+}
+
+try_exec_cmd <- function(cmd, args = character()) {
+  result <- tryCatch(
+    processx::run(cmd, args, error_on_status = FALSE),
+    error = function(...) list(status = -1)
+  )
+  if (result[["status"]] != 0) {
+    NA_character_
+  } else {
+    stringi::stri_split_lines1(result$stdout)
   }
 }

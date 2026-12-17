@@ -37,32 +37,32 @@ is_windows <- function() {
   identical(Sys.info()[["sysname"]], "Windows")
 }
 
-#' Inform the user that a development version of `extendr` is being used.
-#'
-#' This function returns a string that should be used inside of a `cli` function.
-#' See `extendr_options()` for an example.
-#'
-#' @noRd
-inf_dev_extendr_used <- function() {
-  "Are you using a development version of {.code extendr}?"
+is_macos <- function() {
+  identical(Sys.info()[["sysname"]], "Darwin")
 }
 
-#' Helper function for executing commands.
-#'
-#' @param cmd Character scalar, command to execute.
-#' @param args Character vector, arguments passed to the command.
-#' @return Character vector containing the stdout of the command or `NA_character_` if the command failed.
-#'
-#' @noRd
-try_exec_cmd <- function(cmd, args = character()) {
-  result <- tryCatch(
-    processx::run(cmd, args, error_on_status = FALSE),
-    error = function(...) list(status = -1)
-  )
-  if (result[["status"]] != 0) {
-    NA_character_
-  } else {
-    stringi::stri_split_lines1(result$stdout)
+# Convert R package name into equivalent valid Rust name
+# Functionally, this amounts to replacing "." with "_", e.g. "my.pkg" becomes "my_pkg"
+as_rust_name <- function(x) {
+  rust_name <- stringi::stri_replace_all_regex(x, "[^\\w-]", "_")
+  if (stringi::stri_detect_regex(rust_name, "^\\d")) {
+    rust_name <- paste0("_", rust_name)
+  }
+  rust_name
+}
+
+
+# Verifies if a function argument is a valid Rust name
+check_rust_name <- function(
+  x,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  if (!stringi::stri_detect_regex(x, "^[A-Za-z_][A-Za-z0-9_]*$")) {
+    cli::cli_abort(
+      "{.arg {arg}} must be a valid Rust name, not {.val {x}}.",
+      call = call
+    )
   }
 }
 

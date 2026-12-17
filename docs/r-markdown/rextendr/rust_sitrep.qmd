@@ -1,7 +1,7 @@
 ---
 title: Report on Rust infrastructure
 slug: rust_sitrep
-weight: 7
+weight: 9
 extra:
   functions: [rust_sitrep]
   sources: [R/rust-sitrep.R]

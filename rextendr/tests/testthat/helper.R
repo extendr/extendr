@@ -99,24 +99,6 @@ skip_if_cargo_unavailable <- function(args = "--help") {
   )
 }
 
-#' Helper function for skipping tests when the test possibly fails because of
-#' the path length limit. This only happens on R (<= 4.2) on Windows.
-skip_on_R42_win <- function() {
-  if (.Platform$OS.type == "windows" && getRversion() < "4.3") {
-    testthat::skip("Long path is not supported by this version of Rtools.")
-  }
-}
-
-skip_if_opted_out_of_dev_tests <- function() {
-  env_var <- Sys.getenv("REXTENDR_SKIP_DEV_TESTS") |>
-    stringi::stri_trim_both() |>
-    stringi::stri_trans_tolower()
-
-  if (env_var == "true" || env_var == "1") {
-    testthat::skip("Dev extendr tests disabled")
-  }
-}
-
 #' Mask any version in snapshot files
 #' @param snapshot_lines Character vector, lines of the snapshot file
 #' @example

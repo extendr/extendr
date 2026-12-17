@@ -1,7 +1,7 @@
 ---
 title: Set up VS Code configuration for an rextendr project
 slug: use_vscode
-weight: 14
+weight: 16
 extra:
   functions: [use_positron, use_vscode]
   sources: [R/use-vscode.R]

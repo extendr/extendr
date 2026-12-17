@@ -29,25 +29,20 @@
 #' }
 #' @export
 rust_eval <- function(code, env = parent.frame(), ...) {
-  check_character(code, class = "rextendr_error")
-  check_environment(env, class = "rextendr_error")
+  check_character(code)
+  check_environment(env)
   rust_eval_deferred(code = code, env = env, ...)()
 }
 
-#' Evaluate Rust code (deferred)
-#'
-#' Compiles a chunk of Rust code and returns an R function,
-#' which, when called, executes Rust code.
-#' This allows to separate Rust code compilation and execution.
-#' The function can be called only once, it cleans up resources on exit,
-#' including loaded dll and sourced R wrapper.
-#'
-#' @inheritParams rust_eval
-#' @return \[`function()`\] An R function with no argumetns.
-#' @noRd
+# Deferred evaluation of rust code
+#
+# Compiles a chunk of Rust code and returns an R function, which, when called,
+# executes Rust code. This allows us to separate Rust code compilation and
+# execution. The function can be called only once. It then cleans up resources
+# on exit, including loaded dll and sourced R wrapper.
 rust_eval_deferred <- function(code, env = parent.frame(), ...) {
   # make sure code is given as a single character string
-  code <- glue_collapse(code, sep = "\n")
+  code <- glue::glue_collapse(code, sep = "\n")
 
   # Snippet hash is constructed from the Rust source code and
   # a unique identifier of the compiled dll.
@@ -59,10 +54,10 @@ rust_eval_deferred <- function(code, env = parent.frame(), ...) {
   snippet_hash <- rlang::hash(list(the$count, code)) # nolint: object_usage_linter
 
   # The unique hash is then used to generate unique function names
-  fn_name <- glue("rextendr_rust_eval_fun_{snippet_hash}")
+  fn_name <- glue::glue("rextendr_rust_eval_fun_{snippet_hash}")
 
   # wrap code into Rust function
-  code_wrapped <- glue(
+  code_wrapped <- glue::glue(
     r"(
 fn {fn_name}() -> extendr_api::error::Result<Robj> {{
   let x = {{
@@ -85,17 +80,14 @@ fn {fn_name}() -> extendr_api::error::Result<Robj> {{
   generated_fn <- function() {
     fn_handle <- get0(fn_name, envir = env, ifnotfound = NULL)
     dll_handle <- keep(getLoadedDLLs(), \(.x) .x[["name"]] == out[["name"]])
-    if (
-      rlang::is_null(fn_handle) ||
-        rlang::is_empty(dll_handle)
-    ) {
+    if (rlang::is_null(fn_handle) || rlang::is_empty(dll_handle)) {
       cli::cli_abort(
         c(
           "The Rust code fragment is no longer available for execution.",
           "i" = "Code fragment can only be executed once.",
           "!" = "Make sure you are not re-using an outdated fragment."
         ),
-        class = "rextendr_error"
+        call = rlang::caller_env()
       )
     }
 

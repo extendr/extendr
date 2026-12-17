@@ -1,7 +1,7 @@
 ---
 title: extendr README badge
 slug: use_extendr_badge
-weight: 12
+weight: 14
 extra:
   functions: [use_extendr_badge]
   sources: [R/use-badge.R]
