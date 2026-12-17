@@ -10,31 +10,24 @@ expect_rextendr_error <- function(...) {
 
 #' Create a local package
 #'
-#' `local_package()` creates a self-cleaning test package via usethis and withr.
-#' It also sets the local working directory and usethis project to the temporary
-#' package. These settings are reverted and the package removed via
-#' `withr::defer()`. This clean-up happens at the end of the local scope,
-#' usually the end of a `test_that()` call.
+#' `local_package()` creates a package in a temporary directory and sets it as
+#' the working directory and active usethis project. Both are reverted and the
+#' package deleted when `envir` exits, usually at the end of a `test_that()`
+#' call.
 #'
-#' @param path The path to the temporary package, with `dirname(path)` being the
-#'   parent directory and `basename(path)` being the name of the package to
-#'   create.
-#' @param envir An environment where `withr::defer()`'s exit handler is
-#'   attached, usually the `parent.frame()` to exist locally
+#' @param name Name of the package, used as its directory name.
+#' @param envir Environment whose exit triggers the clean-up.
 #'
-#' @return A path to the root package directory
-local_package <- function(path, envir = parent.frame()) {
-  parent <- dirname(path)
-  if (parent == ".") {
-    local_temp_dir(envir = envir)
-  } else {
-    local_temp_dir(parent, envir = envir)
-  }
-  dir <- usethis::create_package(basename(path))
-  setwd(dir)
-  local_proj_set(envir = envir)
-
-  invisible(dir)
+#' @return Path to the package root, invisibly.
+#'
+#' @noRd
+local_package <- function(name, envir = parent.frame()) {
+  tmp_dir <- withr::local_tempdir(.local_envir = envir)
+  path <- file.path(tmp_dir, name)
+  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
+  usethis::create_package(path, rstudio = FALSE, open = FALSE)
+  usethis::local_project(path, quiet = TRUE, .local_envir = envir)
+  invisible(path)
 }
 
 #' Create a local temporary directory

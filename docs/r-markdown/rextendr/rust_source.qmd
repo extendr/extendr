@@ -1,7 +1,7 @@
 ---
 title: Compile Rust code and call from R
 slug: rust_source
-weight: 10
+weight: 8
 extra:
   functions: [extendr_options, print.extendr_opts, rust_function, rust_source]
   sources: [R/rust-source.R]

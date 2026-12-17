@@ -3,11 +3,10 @@ test_that("rextendr::clean() removes cargo target directory & binaries", {
   skip_on_cran()
   skip_if_cargo_unavailable()
   skip_on_R42_win()
-  withr::local_options(lifecycle_verbosity = "quiet")
 
   path <- local_package("testpkg")
   use_extendr()
-  document()
+  devtools::document()
 
   expect_equal(length(dir("src", pattern = "testpkg\\..*")), 1)
   expect_true(dir.exists(file.path("src", "rust", "target")))

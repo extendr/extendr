@@ -1,7 +1,7 @@
 ---
 title: Generate LICENSE.note file.
 slug: write_license_note
-weight: 19
+weight: 16
 extra:
   functions: [write_license_note]
   sources: [R/use-license-note.R]

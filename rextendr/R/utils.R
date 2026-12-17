@@ -70,3 +70,59 @@ replace_na <- function(data, replace = NA, ...) {
   }
   data
 }
+
+# Write named lists as TOML tables
+#
+# Each argument becomes a `[name]` table whose elements are key-value pairs.
+# Values may be strings, numbers, logicals, vectors, or named lists (written as
+# inline tables). Use `array()` to write a length-one vector as an array.
+to_toml <- function(...) {
+  tables <- list(...)
+  if (!rlang::is_named2(tables)) {
+    cli::cli_abort("Every TOML table must be named.")
+  }
+
+  sections <- character()
+  for (name in names(tables)) {
+    tbl <- glue::glue("[{name}]")
+    pairs <- toml_pairs(tables[[name]])
+    sections[[name]] <- paste(c(tbl, pairs), collapse = "\n")
+  }
+  paste(sections, collapse = "\n\n")
+}
+
+toml_pairs <- function(x) {
+  if (!rlang::is_named2(x)) {
+    cli::cli_abort("Every value in a TOML table must be named.")
+  }
+  values <- map_chr(x, toml_value)
+  glue::glue("{names(x)} = {values}")
+}
+
+toml_value <- function(x) {
+  if (is.list(x)) {
+    return(paste0("{ ", paste(toml_pairs(x), collapse = ", "), " }"))
+  }
+
+  if (rlang::is_null(x) || anyNA(x)) {
+    cli::cli_abort("TOML values cannot be {.code NULL} or {.code NA}.")
+  }
+
+  if (is.character(x) && any(grepl("['\n]", x))) {
+    cli::cli_abort("TOML strings cannot contain {.code '} or line breaks.")
+  }
+
+  values <- if (is.character(x)) {
+    paste0("'", x, "'")
+  } else if (is.logical(x)) {
+    tolower(as.character(x))
+  } else {
+    format(x, scientific = FALSE, trim = TRUE)
+  }
+
+  if (length(x) == 1L && !is.array(x)) {
+    values
+  } else {
+    paste0("[ ", paste(values, collapse = ", "), " ]")
+  }
+}

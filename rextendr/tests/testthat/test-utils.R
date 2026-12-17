@@ -37,3 +37,46 @@ test_that("`local_quiet_cli()` suppresses cli output in functions called by the 
   expect_message(f(quiet = FALSE))
   expect_no_message(f(quiet = TRUE))
 })
+
+test_that("to_toml() writes tables, inline tables, and arrays", {
+  toml <- to_toml(
+    package = list(name = "pkg", publish = FALSE, version = "0.1.0"),
+    lib = list(`crate-type` = array("staticlib", 1)),
+    dependencies = list(
+      `extendr-api` = list(git = "https://github.com/extendr/extendr"),
+      serde = list(version = "1", features = c("derive", "std"))
+    ),
+    `profile.release` = list(lto = TRUE, `codegen-units` = 1)
+  )
+
+  expected <- c(
+    "[package]",
+    "name = 'pkg'",
+    "publish = false",
+    "version = '0.1.0'",
+    "",
+    "[lib]",
+    "crate-type = [ 'staticlib' ]",
+    "",
+    "[dependencies]",
+    "extendr-api = { git = 'https://github.com/extendr/extendr' }",
+    "serde = { version = '1', features = [ 'derive', 'std' ] }",
+    "",
+    "[profile.release]",
+    "lto = true",
+    "codegen-units = 1"
+  )
+  expect_identical(toml, paste(expected, collapse = "\n"))
+})
+
+test_that("to_toml() rejects values it cannot write", {
+  expect_error(to_toml(list(a = 1)), "Every TOML table must be named")
+  expect_error(
+    to_toml(a = list(1)),
+    "Every value in a TOML table must be named"
+  )
+  expect_error(to_toml(a = list(b = NULL)), "cannot be `NULL` or `NA`")
+  expect_error(to_toml(a = list(b = NA)), "cannot be `NULL` or `NA`")
+  expect_error(to_toml(a = list(b = "it's")), "cannot contain")
+  expect_error(to_toml(a = list(b = "a\nb")), "cannot contain")
+})

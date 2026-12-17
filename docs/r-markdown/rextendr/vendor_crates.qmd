@@ -1,7 +1,7 @@
 ---
 title: Vendor Rust dependencies
 slug: vendor_crates
-weight: 18
+weight: 15
 extra:
   functions: [vendor_crates, vendor_pkgs]
   sources: [R/cargo-vendor.R]

@@ -1,7 +1,7 @@
 ---
 title: Retrieve metadata for packages and workspaces
 slug: read_cargo_metadata
-weight: 6
+weight: 5
 extra:
   functions: [read_cargo_metadata]
   sources: [R/cargo-metadata.R]

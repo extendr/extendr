@@ -127,11 +127,10 @@ test_that("use_extendr() handles R packages with dots in the name", {
   skip_if_not_installed("devtools")
   skip_on_cran()
   skip_if_cargo_unavailable()
-  withr::local_options(lifecycle_verbosity = "quiet")
 
   path <- local_package("a.b.c")
   use_extendr()
-  document()
+  devtools::document()
   devtools::load_all()
   expect_identical(hello("world"), "Hello world!")
 })
@@ -140,11 +139,10 @@ test_that("use_extendr() handles R packages with capital letters in the name", {
   skip_if_not_installed("devtools")
   skip_on_cran()
   skip_if_cargo_unavailable()
-  withr::local_options(lifecycle_verbosity = "quiet")
 
   path <- local_package("TestPackage")
   use_extendr()
-  document()
+  devtools::document()
   devtools::load_all()
   expect_identical(hello("world"), "Hello world!")
 })
@@ -154,11 +152,10 @@ test_that("use_extendr() handles R package name, crate name and library name sep
   skip_if_not_installed("devtools")
   skip_on_cran()
   skip_if_cargo_unavailable()
-  withr::local_options(lifecycle_verbosity = "quiet")
 
   path <- local_package("testPackage")
   use_extendr(crate_name = "crate_name", lib_name = "lib_name")
-  document()
+  devtools::document()
   devtools::load_all()
   expect_identical(hello("world"), "Hello world!")
 })
@@ -217,7 +214,6 @@ test_that("`use_extendr()` works correctly when path is specified explicitly", {
 test_that("`use_extendr()` passes R CMD check", {
   skip_if_not_installed("rcmdcheck")
   skip_on_cran()
-  withr::local_options(lifecycle_verbosity = "quiet")
 
   path <- local_package("testpkg")
   # write the license file to pass R CMD check
@@ -225,7 +221,7 @@ test_that("`use_extendr()` passes R CMD check", {
   usethis::use_test("dummy", FALSE)
   use_extendr()
   vendor_crates()
-  document()
+  devtools::document()
 
   # store results
   res <- rcmdcheck::rcmdcheck(
