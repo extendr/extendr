@@ -1,4 +1,4 @@
-# Linux half of the rextendr R CMD check matrix. macOS and Windows stay on GitHub Actions.
+# Linux half of the rextendr R CMD check matrix. macOS and Windows run nightly on GitHub Actions.
 when:
   - event: pull_request
     path:
@@ -8,6 +8,7 @@ when:
         - 'rextendr/src/**'
         - 'rextendr/NAMESPACE'
         - 'rextendr/DESCRIPTION'
+        - 'rextendr/inst/templates/**'
         - '.crow/rextendr.yaml'
   # A squash-merged PR already ran this, and GitHub ends its subject with `(#<number>)`.
   - event: push
