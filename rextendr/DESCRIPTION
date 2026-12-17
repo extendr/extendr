@@ -42,7 +42,6 @@ Imports:
     rlang (>= 1.0.5),
     rprojroot,
     stringi,
-    vctrs,
     usethis,
     withr
 Suggests:

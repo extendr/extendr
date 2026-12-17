@@ -10,7 +10,7 @@
 #' @inheritParams use_extendr
 #' @export
 use_extendr_badge <- function(path = ".") {
-  check_string(path, class = "rextendr_error")
+  check_string(path)
   meta <- read_cargo_metadata(path)
   deps <- meta[[c("packages", "dependencies")]][[1]]
 
@@ -28,6 +28,6 @@ use_extendr_badge <- function(path = ".") {
   usethis::use_badge(
     "extendr",
     "https://extendr.github.io/extendr/extendr_api/",
-    sprintf("https://img.shields.io/badge/extendr-%s-276DC2", extendr_version)
+    glue::glue("https://img.shields.io/badge/extendr-{extendr_version}-276DC2")
   )
 }

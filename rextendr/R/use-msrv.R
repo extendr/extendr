@@ -42,51 +42,41 @@
 #' }
 #'
 use_msrv <- function(version, path = ".", overwrite = FALSE, quiet = FALSE) {
-  check_string(version, class = "rextendr_error")
-  check_string(path, class = "rextendr_error")
-  check_bool(overwrite, class = "rextendr_error")
-  check_bool(quiet, class = "rextendr_error")
-
+  check_string(version)
+  check_string(path)
+  check_bool(overwrite)
+  check_bool(quiet)
   local_quiet_cli(quiet)
 
-  msrv_call <- rlang::caller_call()
-  version <- tryCatch(numeric_version(version), error = function(e) {
-    cli::cli_abort(
-      "Invalid version provided",
-      class = "rextendr_error",
-      call = msrv_call
-    )
-  })
-
-  desc_path <- rlang::try_fetch(
-    rprojroot::find_package_root_file("DESCRIPTION", path = path),
+  version <- rlang::try_fetch(
+    numeric_version(version),
     error = function(cnd) {
-      cli::cli_abort(
-        "{.arg path} ({.path {path}}) does not contain a DESCRIPTION",
-        class = "rextendr_error",
-        call = rlang::env_parent()
-      )
+      cli::cli_abort("Invalid version provided")
     }
   )
 
-  cur <- paste("Cargo (Rust's package manager), rustc", paste(">=", version))
+  usethis::local_project(path, quiet = quiet)
 
-  prev <- desc::desc_get("SystemRequirements", file = desc_path)[[1]]
-  prev <- stringi::stri_trim_both(prev)
-  prev_is_default <- identical(prev, "Cargo (Rust's package manager), rustc")
+  if (!file.exists("DESCRIPTION")) {
+    cli::cli_abort("DESCRIPTION not found at {.path {path}}")
+  }
 
-  # if it isn't set update the description or if overwrite is true
-  if (is.na(prev) || overwrite || prev_is_default) {
-    update_description("SystemRequirements", cur, desc_path = desc_path)
-  } else if (!identical(cur, prev) && !overwrite) {
-    cli::cli_ul(
-      c(
-        "The SystemRequirements field in the {.file DESCRIPTION} file is
-        already set.",
-        "Please update it manually if needed.",
-        "{.code SystemRequirements: {cur}}"
-      )
+  D <- desc::desc()
+
+  old <- D$get_field("SystemRequirements", default = NA_character_)
+  new <- glue::glue(SYSREQ, msrv = version)
+  is_custom <- !is.na(old) && old != glue::glue(SYSREQ, msrv = MSRV)
+
+  if (is_custom && !overwrite) {
+    cli::cli_alert(
+      "{.field SystemRequirements} already set in {.file DESCRIPTION}. Skip writing the field."
     )
+  } else {
+    cli::cli_alert_info(
+      "In {.file DESCRIPTION}, setting {.field SystemRequirements}: {.str {new}}"
+    )
+    D$set("SystemRequirements" = new)
+    D$write()
   }
 
   invisible(version)

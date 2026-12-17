@@ -66,26 +66,6 @@ check_rust_name <- function(
   }
 }
 
-#' Replace missing values in vector
-#'
-#' @param data vector, data with missing values to replace
-#' @param replace scalar, value to substitute for missing values in data
-#' @param ... currently ignored
-#'
-#' @noRd
-replace_na <- function(data, replace = NA, ...) {
-  if (vctrs::vec_any_missing(data)) {
-    missing <- vctrs::vec_detect_missing(data)
-    data <- vctrs::vec_assign(
-      data,
-      missing,
-      replace,
-      x_arg = "data",
-      value_arg = "replace"
-    )
-  }
-  data
-}
 
 # Write named lists as TOML tables
 #

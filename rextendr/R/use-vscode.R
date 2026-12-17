@@ -14,8 +14,8 @@
 #' @return `TRUE` (invisibly) if the settings file was created or updated.
 #' @export
 use_vscode <- function(quiet = FALSE, overwrite = NULL) {
-  check_bool(quiet, class = "rextendr_error")
-  check_bool(overwrite, allow_null = TRUE, class = "rextendr_error")
+  check_bool(quiet)
+  check_bool(overwrite, allow_null = TRUE)
 
   local_quiet_cli(quiet)
 
@@ -36,7 +36,7 @@ use_vscode <- function(quiet = FALSE, overwrite = NULL) {
     "cleanup.win" = "shellscript"
   )
 
-  if (file.exists(settings_path) && isFALSE(overwrite)) {
+  if (file.exists(settings_path) && rlang::is_false(overwrite)) {
     cli::cli_alert_info("Updating existing .vscode/settings.json")
 
     # settings.json accepts trailing commas before braces and brackets and {jsonlite} doesn't dig that

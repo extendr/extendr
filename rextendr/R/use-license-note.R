@@ -30,16 +30,12 @@ write_license_note <- function(
   quiet = FALSE,
   force = TRUE
 ) {
-  check_string(path, class = "rextendr_error")
-  check_bool(quiet, class = "rextendr_error")
-  check_bool(force, class = "rextendr_error")
-
+  check_string(path)
+  check_bool(quiet)
+  check_bool(force)
   local_quiet_cli(quiet)
 
-  outfile <- rprojroot::find_package_root_file(
-    "LICENSE.note",
-    path = path
-  )
+  outfile <- rprojroot::find_package_root_file("LICENSE.note", path = path)
 
   args <- c(
     "metadata",
@@ -59,17 +55,15 @@ write_license_note <- function(
   required_variables <- c("name", "repository", "authors", "license", "id")
 
   packages_exist <- is.data.frame(packages) &&
-    !is.null(packages) &&
+    !rlang::is_null(packages) &&
     nrow(packages) > 0 &&
     all(required_variables %in% names(packages))
 
   if (!packages_exist) {
-    cli::cli_abort(
+    cli::cli_abort(c(
       "Unable to write LICENSE.note.",
-      "Metadata for recursive dependencies not found.",
-      call = rlang::caller_call(),
-      class = "rextendr_error"
-    )
+      "Metadata for recursive dependencies not found."
+    ))
   }
 
   # exclude current package from LICENSE.note
@@ -77,47 +71,38 @@ write_license_note <- function(
 
   current_package_exists <- length(current_package) == 1 &&
     is.character(current_package) &&
-    !is.null(current_package)
+    !rlang::is_null(current_package)
 
   if (!current_package_exists) {
-    cli::cli_abort(
+    cli::cli_abort(c(
       "Unable to write LICENSE.note.",
-      "Failed to identify current Rust crate.",
-      call = rlang::caller_call(),
-      class = "rextendr_error"
-    )
+      "Failed to identify current Rust crate."
+    ))
   }
 
   packages <- packages[packages[["id"]] != current_package, ]
 
   # replace missing values
-  packages[["respository"]] <- replace_na(
-    packages[["repository"]],
+  packages[["repository"]] <- as.character(packages[["repository"]]) %|%
     "unknown"
-  )
-
-  packages[["licenses"]] <- replace_na(
-    packages[["repository"]],
+  packages[["license"]] <- as.character(packages[["license"]]) %|%
     "not provided"
-  )
 
   # remove email addresses and special characters and combine all authors
   # of a crate into a single character scalar
-  packages[["authors"]] <- unlist(Map(
+  packages[["authors"]] <- map2_chr(
+    packages[["authors"]],
+    packages[["name"]],
     function(authors, package) {
       authors <- ifelse(
         is.na(authors),
         paste0(package, " authors"),
         authors
       )
-
       authors <- stringi::stri_replace_all_regex(authors, r"(\ <.+?>)", "")
-
       paste0(authors, collapse = ", ")
-    },
-    packages[["authors"]],
-    packages[["name"]]
-  ))
+    }
+  )
 
   separator <- "-------------------------------------------------------------"
 
@@ -155,7 +140,6 @@ write_license_note <- function(
   }
 
   output <- brio::write_lines(text = c(note_header, note_body), path = outfile)
-  rel_path <- pretty_rel_path(outfile, search_from = path) # nolint: object_usage_linter
-  cli::cli_alert_success("Writing {.path {rel_path}}")
+  cli::cli_alert_success("Writing {.path LICENSE.note}")
   invisible(output)
 }
