@@ -1,4 +1,4 @@
-# Linux half of the extendr test matrix. macOS and Windows stay on GitHub Actions (pr-check.yml).
+# Linux half of the extendr test matrix. macOS and Windows run nightly on GitHub Actions (platform-check.yml).
 when:
   - event: pull_request
     path:

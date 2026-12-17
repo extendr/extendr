@@ -1,23 +1,12 @@
-name: PR Checks
+name: Windows and macOS Tests
 
 on:
-  pull_request:
-    branches:
-      - main
-    paths:
-      - "extendr/**.rs"
-      - "extendr/**.R"
-      - "extendr/**.toml"
-      - "extendr/**.lock"
-      - "extendr/tests/**"
-
-# Cancel previous runs when new commits are pushed
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
 
 jobs:
-  pr_tests:
+  platform_tests:
     uses: ./.github/workflows/test-template.yml
     with:
       test-matrix: |
@@ -37,6 +26,13 @@ jobs:
             "features": "default"
           },
           {
+            "os": "windows-latest",
+            "r": "devel",
+            "rust-version": "stable-msvc",
+            "rtools-version": "44",
+            "features": "default"
+          },
+          {
             "os": "macOS-latest",
             "r": "release",
             "rust-version": "stable",
@@ -45,6 +41,12 @@ jobs:
           {
             "os": "macOS-latest",
             "r": "oldrel",
+            "rust-version": "stable",
+            "features": "default"
+          },
+          {
+            "os": "macOS-latest",
+            "r": "devel",
             "rust-version": "stable",
             "features": "default"
           }

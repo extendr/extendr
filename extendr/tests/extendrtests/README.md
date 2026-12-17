@@ -1,7 +1,7 @@
 # Integration Tests for Calling Extendr from an R Package
 
 [![R build
-status](https://github.com/extendr/extendr/actions/workflows/post-merge.yml/badge.svg)](https://github.com/extendr/extendr/actions/workflows/post-merge.yml)
+status](https://github.com/extendr/extendr/actions/workflows/platform-check.yml/badge.svg)](https://github.com/extendr/extendr/actions/workflows/platform-check.yml)
 [![License:
 MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/license/mit)
 

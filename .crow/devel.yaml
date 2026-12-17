@@ -1,5 +1,4 @@
-# Bleeding-edge R and Rust, kept out of the regular PR checks so upstream changes never block a PR.
-# Runs after every merge, nightly, and on PRs labelled `r-devel`.
+# Bleeding-edge R and Rust. Runs on every PR, after every merge, and nightly.
 when:
   - event: push
     branch:
@@ -17,7 +16,6 @@ when:
         - 'extendr/tests/extendrtests/cleanup'
         - '.crow/devel.yaml'
   - event: pull_request
-    evaluate: 'CI_COMMIT_PULL_REQUEST_LABELS contains "r-devel"'
     path:
       include: *extendr_paths
   - event: cron
