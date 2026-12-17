@@ -56,10 +56,12 @@ impl Logicals {
 
 // TODO: this should be a trait.
 impl Logicals {
-    pub fn set_elt(&mut self, index: usize, val: Rbool) {
-        single_threaded(|| unsafe {
-            SET_INTEGER_ELT(self.get_mut(), index as R_xlen_t, val.0);
-        })
+    pub fn set_elt(&mut self, index: usize, val: Rbool) -> Result<()> {
+        if index >= self.len() {
+            return Err(Error::OutOfRange(self.robj.clone()));
+        }
+        unsafe { SET_INTEGER_ELT(self.get_mut(), index as R_xlen_t, val.0) };
+        Ok(())
     }
 }
 
@@ -216,7 +218,7 @@ mod tests {
             let test = vec![false, true, true, false];
             let test_rbool: Vec<Rbool> = test.clone().into_iter().map(|x|x.into()).collect();
             let test_logicals: Logicals = test.try_into().unwrap();
-            assert_eq!(test_logicals.robj.as_logical_slice().unwrap(), &test_rbool);
+            assert_eq!(<&[Rbool]>::try_from(&test_logicals.robj).unwrap(), &test_rbool);
         }
     }
 }

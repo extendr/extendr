@@ -67,10 +67,12 @@ impl Integers {
 
 // TODO: this should be a trait.
 impl Integers {
-    pub fn set_elt(&mut self, index: usize, val: Rint) {
-        single_threaded(|| unsafe {
-            SET_INTEGER_ELT(self.get(), index as R_xlen_t, val.0);
-        })
+    pub fn set_elt(&mut self, index: usize, val: Rint) -> Result<()> {
+        if index >= self.len() {
+            return Err(Error::OutOfRange(self.robj.clone()));
+        }
+        unsafe { SET_INTEGER_ELT(self.get_mut(), index as R_xlen_t, val.0) };
+        Ok(())
     }
 }
 
@@ -193,7 +195,7 @@ mod tests {
         test! {
             let int_vec = vec![3,4,0,-2];
             let int_vec_robj: Robj = int_vec.clone().into();
-            assert_eq!(int_vec_robj.as_integer_slice().unwrap(), &int_vec);
+            assert_eq!(<&[i32]>::try_from(&int_vec_robj).unwrap(), &int_vec);
         }
     }
 }

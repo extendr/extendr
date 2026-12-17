@@ -1,7 +1,6 @@
 use crate::*;
 
 use extendr_ffi::{R_NaString, R_NilValue, Rf_isFactor, INTEGER, STRING_ELT, TYPEOF};
-use wrapper::symbol::levels_symbol;
 /// Iterator over name-value pairs in lists.
 pub type NamedListIter = std::iter::Zip<StrIter, ListIter>;
 
@@ -15,7 +14,7 @@ pub type NamedListIter = std::iter::Zip<StrIter, ListIter>;
 ///
 ///     let factor = factor!(["abcd", "def", "fg", "fg"]);
 ///     assert_eq!(factor.levels().unwrap().collect::<Vec<_>>(), vec!["abcd", "def", "fg"]);
-///     assert_eq!(factor.as_integer_vector().unwrap(), vec![1, 2, 3, 3]);
+///     assert_eq!(Vec::<i32>::try_from(&factor).unwrap(), vec![1, 2, 3, 3]);
 ///     assert_eq!(factor.as_str_iter().unwrap().collect::<Vec<_>>(), vec!["abcd", "def", "fg", "fg"]);
 ///     assert_eq!(factor.as_str_iter().unwrap().collect::<Vec<_>>(), vec!["abcd", "def", "fg", "fg"]);
 /// }
@@ -166,7 +165,7 @@ pub trait AsStrIter: GetSexp + Types + Length + Attributes + Rinternals {
     ///
     ///     let factor = factor!(vec!["abcd", "def", "fg", "fg"]);
     ///     assert_eq!(factor.levels().unwrap().collect::<Vec<_>>(), vec!["abcd", "def", "fg"]);
-    ///     assert_eq!(factor.as_integer_vector().unwrap(), vec![1, 2, 3, 3]);
+    ///     assert_eq!(Vec::<i32>::try_from(&factor).unwrap(), vec![1, 2, 3, 3]);
     ///     assert_eq!(factor.as_str_iter().unwrap().collect::<Vec<_>>(), vec!["abcd", "def", "fg", "fg"]);
     ///     assert_eq!(factor.as_str_iter().unwrap().collect::<Vec<_>>(), vec!["abcd", "def", "fg", "fg"]);
     ///
@@ -203,7 +202,7 @@ pub trait AsStrIter: GetSexp + Types + Length + Attributes + Rinternals {
                 })
             }
         } else if self.is_factor() {
-            let levels = self.get_attrib(levels_symbol()).unwrap();
+            let levels = self.get_attrib(Symbol::levels()).unwrap();
             unsafe {
                 Some(StrIter {
                     vector: self.as_robj().clone(),

@@ -66,10 +66,12 @@ impl Doubles {
 
 // TODO: this should be a trait.
 impl Doubles {
-    pub fn set_elt(&mut self, index: usize, val: Rfloat) {
-        single_threaded(|| unsafe {
-            SET_REAL_ELT(self.get_mut(), index as R_xlen_t, val.0);
-        })
+    pub fn set_elt(&mut self, index: usize, val: Rfloat) -> Result<()> {
+        if index >= self.len() {
+            return Err(Error::OutOfRange(self.robj.clone()));
+        }
+        unsafe { SET_REAL_ELT(self.get_mut(), index as R_xlen_t, val.0) };
+        Ok(())
     }
 }
 
@@ -157,7 +159,7 @@ mod tests {
         test! {
             let test_vec = vec![0., 1., std::f64::consts::PI, -1.];
             let test_doubles: Doubles = test_vec.clone().try_into().unwrap();
-            let test_doubles_slice = test_doubles.robj.as_real_slice().unwrap();
+            let test_doubles_slice = <&[f64]>::try_from(&test_doubles.robj).unwrap();
             assert_eq!(test_doubles_slice, test_vec);
         }
     }

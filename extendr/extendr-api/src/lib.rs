@@ -100,7 +100,7 @@
 //! use extendr_api::prelude::*;
 //! test! {
 //!     let vals = r!([1.0, 2.0]);
-//!     let slice = vals.as_real_slice().ok_or("expected slice")?;
+//!     let slice = <&[f64]>::try_from(&vals).ok().ok_or("expected slice")?;
 //!     let one = slice[0];
 //!     let two = slice[1];
 //!     // let error = slice[2];
@@ -193,7 +193,7 @@
 //!
 //!     // Here slice is a "borrowed" reference to the bytes in robj.
 //!     // and cannot live longer than robj.
-//!     let slice = robj.as_integer_slice().ok_or("expected slice")?;
+//!     let slice = <&[i32]>::try_from(&robj).ok().ok_or("expected slice")?;
 //!     assert_eq!(slice.len(), 3);
 //! }
 //! ```
@@ -600,7 +600,7 @@ pub fn sxp_to_rtype(sxptype: SEXPTYPE) -> Rtype {
 const PRINTF_NO_FMT_CSTRING: &[std::os::raw::c_char] = &[37, 115, 0]; // same as "%s\0"
 #[doc(hidden)]
 pub fn print_r_output<T: Into<Vec<u8>>>(s: T) {
-    let cs = std::ffi::CString::new(s).expect("NulError");
+    let cs = conditions::to_c_message(String::from_utf8_lossy(&s.into()));
     unsafe {
         extendr_ffi::Rprintf(PRINTF_NO_FMT_CSTRING.as_ptr(), cs.as_ptr());
     }
@@ -608,7 +608,7 @@ pub fn print_r_output<T: Into<Vec<u8>>>(s: T) {
 
 #[doc(hidden)]
 pub fn print_r_error<T: Into<Vec<u8>>>(s: T) {
-    let cs = std::ffi::CString::new(s).expect("NulError");
+    let cs = conditions::to_c_message(String::from_utf8_lossy(&s.into()));
     unsafe {
         extendr_ffi::REprintf(PRINTF_NO_FMT_CSTRING.as_ptr(), cs.as_ptr());
     }
