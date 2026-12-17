@@ -7,7 +7,7 @@ extra:
   sources: [R/cargo-add.R]
 ---
 
-Analogous to `usethis::use_package()` but for crate dependencies.
+Invoke `cargo add` in R. Analogous to `usethis::use_package()` but for crate dependencies.
 
 ## Usage
 

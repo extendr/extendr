@@ -26,73 +26,35 @@ vendor_crates <- function(
   overwrite = NULL,
   clean = FALSE
 ) {
-  check_string(path, class = "rextendr_error")
-  check_bool(quiet, class = "rextendr_error")
-  check_bool(overwrite, allow_null = TRUE, class = "rextendr_error")
-  check_bool(clean, class = "rextendr_error")
+  check_string(path)
+  check_bool(quiet)
+  check_bool(overwrite, allow_null = TRUE)
+  check_bool(clean)
+  local_quiet_cli(quiet)
 
   stderr_line_callback <- function(x, proc) {
     if (!cli::ansi_grepl("To use vendored sources", x) && cli::ansi_nzchar(x)) {
       cli::cat_bullet(stringi::stri_trim_left(x))
     }
   }
-  local_quiet_cli(quiet)
 
-  # get path to rust folder
-  src_dir <- rprojroot::find_package_root_file("src", "rust", path = path)
+  rust_dir <- find_extendr_crate(path = path)
 
-  # if `src/rust` does not exist error
-  if (!dir.exists(src_dir)) {
-    cli::cli_abort(
-      "{.path src/rust} cannot be found. Did you run {.fn use_extendr}?",
-      class = "rextendr_error"
-    )
-  }
-
-  # if cargo.lock does not exist, cerate it using `cargo update`
-  cargo_lock_fp <- file.path(src_dir, "Cargo.lock")
-
-  if (!file.exists(cargo_lock_fp)) {
-    withr::with_dir(src_dir, {
-      update_res <- processx::run(
-        "cargo",
-        c(
-          "generate-lockfile",
-          "--manifest-path",
-          file.path(src_dir, "Cargo.toml")
-        ),
-        stderr_line_callback = stderr_line_callback
-      )
-    })
-
-    if (update_res[["status"]] != 0) {
-      cli::cli_abort(
-        "{.file Cargo.lock} could not be created using {.code cargo generate-lockfile}",
-        class = "rextendr_error"
-      )
-    }
-  }
-
-  # vendor crates
-  withr::with_dir(src_dir, {
-    vendor_res <- processx::run(
-      "cargo",
-      c(
-        "vendor",
-        "--locked",
-        "--manifest-path",
-        file.path(src_dir, "Cargo.toml")
-      ),
+  if (!file.exists(file.path(rust_dir, "Cargo.lock"))) {
+    cargo(
+      "generate-lockfile",
+      wd = rust_dir,
+      echo = FALSE,
       stderr_line_callback = stderr_line_callback
     )
-  })
-
-  if (vendor_res[["status"]] != 0) {
-    cli::cli_abort(
-      "{.code cargo vendor} failed",
-      class = "rextendr_error"
-    )
   }
+
+  vendor_res <- cargo(
+    c("vendor", "--locked"),
+    wd = rust_dir,
+    echo = FALSE,
+    stderr_line_callback = stderr_line_callback
+  )
 
   # create a dataframe of vendored crates
   vendored <- vendor_res[["stderr"]] |>
@@ -117,34 +79,18 @@ vendor_crates <- function(
 
   # always write to file as cargo vendor catches things like patch.crates-io
   # and provides the appropriate configuration.
-  brio::write_lines(config_toml, file.path(src_dir, "vendor-config.toml"))
+  brio::write_lines(config_toml, file.path(rust_dir, "vendor-config.toml"))
   cli::cli_alert_info("Writing {.file src/rust/vendor-config.toml}")
 
-  # compress to vendor.tar.xz
-  compress_res <- withr::with_dir(src_dir, {
-    processx::run(
-      "tar",
-      c(
-        "-cJ",
-        "--no-xattrs",
-        "-f",
-        "vendor.tar.xz",
-        "vendor"
-      )
-    )
-  })
+  processx::run(
+    "tar",
+    c("-cJ", "--no-xattrs", "-f", "vendor.tar.xz", "vendor"),
+    wd = rust_dir
+  )
 
-  if (compress_res[["status"]] != 0) {
-    cli::cli_abort(
-      "Folder {.path vendor} could not be compressed",
-      class = "rextendr_error"
-    )
-  }
-
-  # clean up vendor directory
-  if (clean && dir.exists(file.path(src_dir, "vendor"))) {
+  if (clean && dir.exists(file.path(rust_dir, "vendor"))) {
     cli::cli_alert_info("Removing {.path src/rust/vendor} directory")
-    unlink(file.path(src_dir, "vendor"), recursive = TRUE)
+    unlink(file.path(rust_dir, "vendor"), recursive = TRUE)
   }
 
   # return packages and versions invisibly

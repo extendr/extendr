@@ -35,9 +35,9 @@ read_cargo_metadata <- function(
   dependencies = FALSE,
   echo = FALSE
 ) {
-  check_string(path, class = "rextendr_error")
-  check_bool(dependencies, class = "rextendr_error")
-  check_bool(echo, class = "rextendr_error")
+  check_string(path)
+  check_bool(dependencies)
+  check_bool(echo)
 
   args <- c(
     "metadata",

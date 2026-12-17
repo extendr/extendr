@@ -18,64 +18,26 @@
 #' clean()
 #' }
 clean <- function(path = ".", echo = TRUE) {
-  check_string(path, class = "rextendr_error")
-  check_bool(echo, class = "rextendr_error")
+  check_string(path)
+  check_bool(echo)
 
-  manifest_path <- rprojroot::find_package_root_file(
-    "src",
-    "rust",
-    "Cargo.toml",
-    path = path
-  )
-
-  if (!file.exists(manifest_path)) {
-    cli::cli_abort(
-      "Could not find Cargo manifest at {.path manifest_path}.",
-      class = "rextendr_error"
-    )
-  }
+  rust_dir <- find_extendr_crate(path = path)
 
   # Note: This should be adjusted if `TARGET_DIR` changes in `Makevars`
-  target_dir <- rprojroot::find_package_root_file(
-    "src",
-    "rust",
-    "target",
-    path = path
-  )
-
+  target_dir <- file.path(rust_dir, "target")
   if (!dir.exists(target_dir)) {
-    cli::cli_abort(
-      c(
-        "Could not clean binaries.",
-        "Target directory not found at {.path target_dir}."
-      ),
-      call = rlang::caller_call(),
-      class = "rextendr_error"
-    )
+    cli::cli_abort(c(
+      "Could not clean binaries.",
+      "Target directory not found at {.path {target_dir}}."
+    ))
   }
 
-  args <- c(
-    "clean",
-    glue::glue("--manifest-path={manifest_path}"),
-    glue::glue("--target-dir={target_dir}")
-  )
-
   cargo(
-    args,
-    wd = find_extendr_crate(path = path),
+    c("clean", glue::glue("--target-dir={target_dir}")),
+    wd = rust_dir,
     echo = echo
   )
 
   root <- rprojroot::find_package_root_file(path = path)
-
-  if (!dir.exists(root)) {
-    cli::cli_abort(
-      "Could not clean binaries.",
-      "R package directory not found at {.path root}.",
-      call = rlang::caller_call(),
-      class = "rextendr_error"
-    )
-  }
-
   pkgbuild::clean_dll(path = root)
 }

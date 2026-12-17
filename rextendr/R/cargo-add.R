@@ -1,6 +1,7 @@
 #' Add dependencies to a Cargo.toml manifest file
 #'
-#' Analogous to `usethis::use_package()` but for crate dependencies.
+#' Invoke `cargo add` in R. Analogous to `usethis::use_package()` but for crate
+#' dependencies.
 #'
 #' @param crate character scalar, the name of the crate to add
 #' @param features character vector, a list of features to include from the
@@ -48,33 +49,32 @@ use_crate <- function(
   path = ".",
   echo = TRUE
 ) {
-  check_string(crate, class = "rextendr_error")
-  check_character(features, allow_null = TRUE, class = "rextendr_error")
-  check_string(git, allow_null = TRUE, class = "rextendr_error")
-  check_string(version, allow_null = TRUE, class = "rextendr_error")
-  check_bool(optional, class = "rextendr_error")
-  check_string(path, class = "rextendr_error")
-  check_bool(echo, class = "rextendr_error")
+  check_string(crate)
+  check_character(features, allow_null = TRUE)
+  check_string(git, allow_null = TRUE)
+  check_string(version, allow_null = TRUE)
+  check_bool(optional)
+  check_string(path)
+  check_bool(echo)
 
-  if (!is.null(version) && !is.null(git)) {
+  if (!rlang::is_null(version) && !rlang::is_null(git)) {
     cli::cli_abort(
-      "Cannot specify a git URL ('{git}') with a version ('{version}').",
-      class = "rextendr_error"
+      "Cannot specify a git URL ('{git}') with a version ('{version}')."
     )
   }
 
-  if (!is.null(version)) {
+  if (!rlang::is_null(version)) {
     crate <- paste0(crate, "@", version)
   }
 
-  if (!is.null(features)) {
+  if (!rlang::is_null(features)) {
     features <- c(
       "--features",
       paste(crate, features, sep = "/", collapse = ",")
     )
   }
 
-  if (!is.null(git)) {
+  if (!rlang::is_null(git)) {
     git <- c("--git", git)
   }
 

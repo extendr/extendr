@@ -36,7 +36,8 @@ console (default is TRUE)}
 \code{NULL} (invisibly)
 }
 \description{
-Analogous to \code{usethis::use_package()} but for crate dependencies.
+Invoke \verb{cargo add} in R. Analogous to \code{usethis::use_package()} but for crate
+dependencies.
 }
 \details{
 For more details regarding these and other options, see the

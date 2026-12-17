@@ -6,56 +6,57 @@
 \usage{
 cargo(
   args,
+  parse_json = FALSE,
   echo = TRUE,
-  error_on_status = TRUE,
   wd = NULL,
   env = NULL,
-  parse_json = FALSE,
-  error_call = rlang::caller_call(),
+  error_on_status = TRUE,
+  error_call = rlang::caller_env(),
   ...
 )
 }
 \arguments{
 \item{args}{character vector, the Cargo subcommand and flags to be executed.}
 
-\item{echo}{Default \code{TRUE}. Alogical scalar, whether to print standard output
-and error to the console.}
+\item{parse_json}{logical scalar, whether to parse JSON-structured standard
+output into a list (default \code{FALSE}).}
 
-\item{error_on_status}{Default \code{TRUE}. A logical scalar, whether to error on
-a non-zero exist status.}
+\item{echo}{logical scalar, whether to print standard output and error to the
+console (default \code{TRUE}).}
 
-\item{wd}{character scalar, location of the Rust crate, (default is
-\code{find_extendr_crate()}).}
+\item{wd}{character scalar, working directory (default \verb{<rpkg>/src/rust/}).}
 
 \item{env}{character vector, environment variables of the child process.}
 
-\item{parse_json}{Default \code{FALSE}. A logical scalar, whether to parse
-JSON-structured standard output using \code{\link[jsonlite:parse_json]{jsonlite::parse_json()}} with
-\code{simplifyDataFrame = TRUE}.}
+\item{error_on_status}{logical scalar, whether to error on a non-zero exit
+status (default \code{TRUE}).}
 
-\item{error_call}{Default \code{\link[rlang:caller_call]{rlang::caller_call()}}. The defused call with
-which the function running in the frame was invoked.}
+\item{error_call}{the defused call with which the function running in the
+frame was invoked (default \code{rlang::caller_env()}).}
 
 \item{...}{additional arguments passed to \code{\link[processx:run]{processx::run()}}.}
 }
 \value{
-Invisibly, a list with elements \code{status}, \code{stdout}, \code{stderr}, and \code{timeout}.
-See \code{\link[processx:run]{processx::run()}}. If \code{parse_json = TRUE}, result of parsing
-JSON-structured standard output.
+By default, a list with elements \code{status}, \code{stdout}, \code{stderr}, and \code{timeout},
+invisibly. See \code{\link[processx:run]{processx::run()}} for more details. If \code{parse_json = TRUE},
+result of parsing JSON-structured standard output.
 }
 \description{
-Call the \code{cargo} command line tool from R. This function delegates to
-\code{processx::run("cargo")} enabling calls such as \code{cargo("test")} or
-\code{cargo("check")}.
+Invoke \code{cargo} in R. This function delegates to \code{processx::run("cargo")},
+enabling calls such as \code{cargo("test")} or \code{cargo("check")}. This is mainly
+useful for setting the working directory for \code{cargo} calls in an R package.
 }
 \details{
-When \code{wd = NULL} (the default), the \code{cargo} command is called from the
-package's Rust crate's source. Otherwise, when \code{wd = "/my/path"}, \code{cargo}
-will be run there.
+When \code{env = NULL} (default), the Rtools linker is configured on Windows. On
+other systems, \verb{~/.cargo/bin} is appended as a fallback to \code{PATH}. Supplying
+\code{env} replaces these defaults.
+
+\code{parse_json = TRUE} expects standard output to be a single JSON document, as
+from \verb{cargo metadata}. Line-delimited output, as from
+\code{--message-format=json}, will fail to parse.
 }
 \examples{
-\dontrun{
-# run cargo test from package root
-cargo("test")
-}
+\dontshow{if (nzchar(Sys.which("cargo"))) withAutoprint(\{ # examplesIf}
+cargo("version", wd = ".")
+\dontshow{\}) # examplesIf}
 }

@@ -1,3 +1,21 @@
+# find_extendr_crate ----------------------------------------------------------
+test_that("find_extendr_crate() returns the path to the Rust crate", {
+  path <- local_package("testpkg")
+  use_extendr(quiet = TRUE)
+  withr::local_dir(withr::local_tempdir())
+
+  rust_dir <- normalizePath(file.path(path, "src", "rust"), winslash = "/")
+  found <- normalizePath(find_extendr_crate(path), winslash = "/")
+
+  expect_identical(found, rust_dir)
+})
+
+test_that("find_extendr_crate() errors when there is no Rust crate", {
+  local_package("testpkg")
+  expect_error(find_extendr_crate(), "Could not find Rust crate")
+})
+
+
 test_that("`try_exec_cmd()` returns `NA` when command is not available", {
   expect_true(is.na(try_exec_cmd("invalidcmdname")))
 })

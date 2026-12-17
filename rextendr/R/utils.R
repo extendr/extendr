@@ -1,3 +1,42 @@
+# Get path to Rust crate in R package directory
+find_extendr_crate <- function(
+  path = ".",
+  error_call = rlang::caller_env()
+) {
+  check_string(path, call = error_call)
+
+  rust_folder <- rprojroot::find_package_root_file(
+    "src",
+    "rust",
+    path = path
+  )
+
+  if (!dir.exists(rust_folder)) {
+    cli::cli_abort(
+      "Could not find Rust crate at {.path {rust_folder}}.",
+      call = error_call
+    )
+  }
+
+  rust_folder
+}
+
+# Silence `{cli}` output
+# Use for functions that use cli output that should optionally be suppressed
+local_quiet_cli <- function(quiet, env = rlang::caller_env()) {
+  if (quiet) {
+    withr::local_options(
+      list("cli.default_handler" = function(...) {}),
+      .local_envir = env
+    )
+  }
+}
+
+# Operating system checks
+is_windows <- function() {
+  identical(Sys.info()[["sysname"]], "Windows")
+}
+
 #' Inform the user that a development version of `extendr` is being used.
 #'
 #' This function returns a string that should be used inside of a `cli` function.
@@ -6,29 +45,6 @@
 #' @noRd
 inf_dev_extendr_used <- function() {
   "Are you using a development version of {.code extendr}?"
-}
-
-
-#' Silence `{cli}` output
-#'
-#' Use for functions that use cli output that should optionally be suppressed.
-#'
-#' @noRd
-#' @examples
-#' hello_rust <- function(..., quiet = FALSE) {
-#'   local_quiet_cli(quiet)
-#'   cli::cli_alert_info("This should be silenced when {.code quiet = TRUE}")
-#' }
-#'
-#' hello_rust()
-#' hello_rust(quiet = TRUE)
-local_quiet_cli <- function(quiet, env = rlang::caller_env()) {
-  if (quiet) {
-    withr::local_options(
-      list("cli.default_handler" = function(...) {}),
-      .local_envir = env
-    )
-  }
 }
 
 #' Helper function for executing commands.
