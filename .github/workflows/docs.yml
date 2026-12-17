@@ -36,7 +36,7 @@ jobs:
       # gh-pages branch of extendr/extendr.github.io, next to the website. 
       # `clean` only deletes files inside extendr/.
       - name: Deploy
-        uses: JamesIves/github-pages-deploy-action@v4.5.0
+        uses: JamesIves/github-pages-deploy-action@v4.9.0
         with:
           clean: true
           branch: gh-pages
