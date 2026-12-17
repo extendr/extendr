@@ -119,7 +119,6 @@ test_into_robj_dataframe <- function() .Call(wrap__test_into_robj_dataframe)
 
 test_derive_into_dataframe_val_field <- function() .Call(wrap__test_derive_into_dataframe_val_field)
 
-#' @export
 bullet_list <- function(...) .Call(wrap__bullet_list, environment())
 
 #' @export

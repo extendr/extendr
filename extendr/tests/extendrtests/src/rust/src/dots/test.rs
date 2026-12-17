@@ -30,7 +30,6 @@ impl From<BulletList> for Robj {
     }
 }
 
-/// @export
 #[extendr]
 fn bullet_list(items: Dots) -> Result<BulletList> {
     let items = items
