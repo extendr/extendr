@@ -42,6 +42,28 @@ macros::gen_from_iterator_impl!(
     SEXP: INTSXP
 );
 
+macros::gen_from_iterator_map!(
+    vector_type: Integers,
+    underlying_type: i32,
+    r_prefix: INTEGER,
+    SEXP: INTSXP,
+    owned: [
+        i8 => i32::from,
+        i16 => i32::from,
+        u16 => i32::from,
+        Option<i8> => |v: Option<i8>| v.map_or(i32::na(), i32::from),
+        Option<i16> => |v: Option<i16>| v.map_or(i32::na(), i32::from),
+        Option<u16> => |v: Option<u16>| v.map_or(i32::na(), i32::from),
+        Option<i32> => |v: Option<i32>| v.unwrap_or(i32::na()),
+    ],
+    borrowed: [
+        i8 => |v: &i8| i32::from(*v),
+        i16 => |v: &i16| i32::from(*v),
+        u16 => |v: &u16| i32::from(*v),
+        Rint => |v: &Rint| i32::from(*v),
+    ],
+);
+
 impl Integers {
     /// Get a region of elements from the vector.
     pub fn get_region(&self, index: usize, dest: &mut [Rint]) -> usize {
@@ -125,6 +147,29 @@ mod tests {
         test! {
             let vec : Integers = (0..3).collect();
             assert_eq!(vec, Integers::from_values([0, 1, 2]));
+        }
+    }
+
+    #[test]
+    fn from_iterator_converts() {
+        test! {
+            let expected = Integers::from_values([1, 2, 3]);
+            assert_eq!([1_i8, 2, 3].into_iter().collect::<Integers>(), expected);
+            assert_eq!([1_i8, 2, 3].iter().collect::<Integers>(), expected);
+            assert_eq!([1_i16, 2, 3].into_iter().collect::<Integers>(), expected);
+            assert_eq!([1_i16, 2, 3].iter().collect::<Integers>(), expected);
+            assert_eq!([1_u16, 2, 3].into_iter().collect::<Integers>(), expected);
+            assert_eq!([1_u16, 2, 3].iter().collect::<Integers>(), expected);
+
+            let rints = [Rint::from(1), Rint::from(2), Rint::from(3)];
+            assert_eq!(rints.iter().collect::<Integers>(), expected);
+
+            let with_na = [Some(1), None].into_iter().collect::<Integers>();
+            assert_eq!(with_na.elt(0), 1);
+            assert!(with_na.elt(1).is_na());
+            assert!([Some(1_i8), None].into_iter().collect::<Integers>().elt(1).is_na());
+            assert!([Some(1_i16), None].into_iter().collect::<Integers>().elt(1).is_na());
+            assert!([Some(1_u16), None].into_iter().collect::<Integers>().elt(1).is_na());
         }
     }
 
