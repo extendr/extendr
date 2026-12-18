@@ -41,6 +41,15 @@ macros::gen_from_iterator_impl!(
     SEXP: LGLSXP
 );
 
+macros::gen_from_iterator_map!(
+    vector_type: Logicals,
+    underlying_type: Rbool,
+    r_prefix: LOGICAL,
+    SEXP: LGLSXP,
+    owned: [Option<bool> => Rbool::from],
+    borrowed: [Rbool => |v: &Rbool| *v],
+);
+
 impl Logicals {
     /// Get a region of elements from the vector.
     pub fn get_region(&self, index: usize, dest: &mut [Rbool]) -> usize {
@@ -127,6 +136,7 @@ mod tests {
     use crate as extendr_api;
     use crate::r;
     use crate::scalar::Rbool;
+    use crate::CanBeNA;
     use crate::Rinternals;
     use extendr_api::test;
     use extendr_api::Logicals;
@@ -136,6 +146,19 @@ mod tests {
         test! {
             let vec : Logicals = (0..3).map(|i| i % 2 == 0).collect();
             assert_eq!(vec, Logicals::from_values([true, false, true]));
+        }
+    }
+
+    #[test]
+    fn from_iterator_converts() {
+        test! {
+            let rbools = [Rbool::from(true), Rbool::from(false)];
+            assert_eq!(rbools.iter().collect::<Logicals>(), Logicals::from_values([true, false]));
+
+            let with_na = [Some(true), Some(false), None].into_iter().collect::<Logicals>();
+            assert!(with_na.elt(0).is_true());
+            assert!(with_na.elt(1).is_false());
+            assert!(with_na.elt(2).is_na());
         }
     }
 
