@@ -7,7 +7,6 @@
 ^\.github$
 ^docs$
 ^_pkgdown\.yml$
-^principles\.md$
 ^CODE-OF-CONDUCT\.md$
 ^CONTRIBUTING\.md$
 ^cran-comments\.md$

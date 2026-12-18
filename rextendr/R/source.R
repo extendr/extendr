@@ -237,11 +237,8 @@ rust_source <- function(
       # Simple regular expressions are used to find functions or
       # implementations with the `#[extendr]` attribute, which can get confused
       # by valid Rust code, e.g. implementations for generics.
-      lns <- stringi::stri_split_lines(code, omit_empty = TRUE)[[1]]
-      lns <- remove_empty_or_whitespace(lns)
-
       # Replace each `/* block comment */` with a line break rather than deleting it.
-      txt <- paste0(lns, collapse = "\n")
+      txt <- code
 
       # One pass finds both delimiters without overlaps: in `/*/**/*/`,
       # matching is left-to-right, so `/*/` can't yield both `/*` and `*/`.
@@ -291,7 +288,7 @@ rust_source <- function(
 
       lns <- stringi::stri_split_lines(txt, omit_empty = TRUE)[[1]]
       lns <- stringi::stri_replace_first_regex(lns, "//.*$", "")
-      lns <- remove_empty_or_whitespace(lns)
+      lns <- stringi::stri_subset_regex(lns, "^\\s*$", negate = TRUE)
 
       # Finds lines which contain #[extendr] (allowing additional spaces)
       # Excludes #[extendr(default=...)] which is used for function arguments
@@ -607,10 +604,7 @@ rust_source <- function(
         "# nolint end"
       )
 
-      output <- brio::write_lines(text = text, path = wrapper_file)
-      rel_path <- pretty_rel_path(wrapper_file) # nolint: object_usage_linter
-      cli::cli_alert_success("Writing {.path {rel_path}}")
-      invisible(output)
+      brio::write_lines(text = text, path = wrapper_file)
     },
     error = function(cnd) {
       cli::cli_abort(
@@ -695,7 +689,7 @@ rust_function <- function(
       cli::cli_abort(
         c(
           "Found unknown {.code extendr} function option{?s}: {.val {unknown_names}}.",
-          "i" = inf_dev_extendr_used()
+          "i" = "Are you using a development version of {.code extendr}?"
         ),
         class = "rextendr_error"
       )
@@ -838,7 +832,7 @@ extendr_options <- function(
     cli::cli_warn(
       c(
         "Found unknown {.code extendr} feature{?s}: {.val {unknown_features}}.",
-        "i" = inf_dev_extendr_used()
+        "i" = "Are you using a development version of {.code extendr}?"
       )
     ) # nolint: object_usage_linter
   }

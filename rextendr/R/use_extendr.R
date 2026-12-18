@@ -120,15 +120,13 @@ use_extendr <- function(
 
   if (!dir.exists(r_dir)) {
     dir.create(r_dir)
-    cli::cli_alert_success("Creating {.file {pretty_rel_path(r_dir, path)}}.")
+    cli::cli_alert_success("Creating {.file R/}.")
   }
 
   rust_src_dir <- file.path(src_dir, "rust", "src")
   if (!dir.exists(rust_src_dir)) {
     dir.create(rust_src_dir, recursive = TRUE)
-    cli::cli_alert_success(
-      "Creating {.file {pretty_rel_path(rust_src_dir, path)}}."
-    )
+    cli::cli_alert_success("Creating {.file src/rust/src/}.")
   }
 
   use_rextendr_template(
