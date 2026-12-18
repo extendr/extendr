@@ -809,7 +809,7 @@ extendr_options <- function(
 
   features <- features %||% character(0)
 
-  if (!vctrs::vec_is(features, character())) {
+  if (!rlang::is_character(features)) {
     cli::cli_abort(
       c(
         "!" = "{.arg features} expected to be a vector of type {.cls character}, but got {.cls {class(features)}}."

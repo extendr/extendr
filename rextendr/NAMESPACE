@@ -39,6 +39,7 @@ importFrom(glue,
 )
 importFrom(lifecycle,deprecated)
 importFrom(rlang,
+  "%|%",
   "%||%",
   .data,
   .env,

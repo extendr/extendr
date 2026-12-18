@@ -40,9 +40,8 @@ rust_sitrep <- function() {
     # ----------------
     #
     # stable-x86_64-pc-windows-msvc (default)
-    host <- try_exec_cmd("rustup", "show") |>
-      stringi::stri_sub(from = 15L) |>
-      vctrs::vec_slice(1L)
+    host <- try_exec_cmd("rustup", "show")[1] |>
+      stringi::stri_sub(from = 15L)
 
     # > rustup toolchain list
     # stable-x86_64-pc-windows-msvc

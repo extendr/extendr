@@ -42,7 +42,6 @@ Imports:
     rlang (>= 1.0.5),
     rprojroot,
     stringi,
-    vctrs,
     usethis,
     withr
 Suggests:
@@ -59,4 +58,4 @@ Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 SystemRequirements: Rust 'cargo'; the crate 'libR-sys' must compile
     without error
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2

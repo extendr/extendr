@@ -91,15 +91,9 @@ write_license_note <- function(
   packages <- packages[packages[["id"]] != current_package, ]
 
   # replace missing values
-  packages[["respository"]] <- replace_na(
-    packages[["repository"]],
-    "unknown"
-  )
+  packages[["repository"]] <- packages[["repository"]] %|% "unknown"
 
-  packages[["licenses"]] <- replace_na(
-    packages[["repository"]],
-    "not provided"
-  )
+  packages[["license"]] <- packages[["license"]] %|% "not provided"
 
   # remove email addresses and special characters and combine all authors
   # of a crate into a single character scalar
