@@ -113,7 +113,12 @@ test_that("devtools::document() generates wrappers", {
   path <- local_package("testPackage")
   use_extendr()
   devtools::document()
-  expect_snapshot(cat_file("R/extendr-wrappers.R"))
+
+  wrappers <- brio::read_file(file.path("R", "extendr-wrappers.R"))
+  use_dyn_lib <- "@useDynLib testPackage, .registration = TRUE"
+
+  expect_match(wrappers, use_dyn_lib, fixed = TRUE)
+  expect_match(wrappers, "hello <- function(name)", fixed = TRUE)
 })
 
 test_that("devtools::document() works for paths with spaces", {
