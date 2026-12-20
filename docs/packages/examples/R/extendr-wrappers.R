@@ -48,6 +48,15 @@ make_multipoint <- function(x) .Call(wrap__make_multipoint, x)
 centroid <- function(x) .Call(wrap__centroid, x)
 
 #' @export
+count_dots <- function(...) .Call(wrap__count_dots, environment())
+
+#' @export
+bullet_list <- function(...) .Call(wrap__bullet_list, environment())
+
+#' @export
+print.bullet_list <- function(x, ...) invisible(.Call(wrap__print_bullet_list, x, environment()))
+
+#' @export
 Shape <- new.env(parent = emptyenv())
 
 Shape$new <- function(x) .Call(wrap__Shape__new, x)

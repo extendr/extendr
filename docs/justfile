@@ -47,7 +47,7 @@ doc:
 
 # Install R package at packages/{{name}}
 install:
-    Rscript -e 'devtools::install("packages/examples")'
+    Rscript -e 'devtools::install("packages/examples", build = FALSE)'
 
 # Create a new documentation page at r-markdown/{{path}}.qmd
 page path:
