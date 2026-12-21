@@ -155,7 +155,6 @@ write_license_note <- function(
   }
 
   output <- brio::write_lines(text = c(note_header, note_body), path = outfile)
-  rel_path <- pretty_rel_path(outfile, search_from = path) # nolint: object_usage_linter
-  cli::cli_alert_success("Writing {.path {rel_path}}")
+  cli::cli_alert_success("Writing {.path LICENSE.note}")
   invisible(output)
 }

@@ -1,14 +1,3 @@
-#' Inform the user that a development version of `extendr` is being used.
-#'
-#' This function returns a string that should be used inside of a `cli` function.
-#' See `extendr_options()` for an example.
-#'
-#' @noRd
-inf_dev_extendr_used <- function() {
-  "Are you using a development version of {.code extendr}?"
-}
-
-
 #' Silence `{cli}` output
 #'
 #' Use for functions that use cli output that should optionally be suppressed.
