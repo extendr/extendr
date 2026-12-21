@@ -55,70 +55,14 @@ update_scaffold <- function(
     throw_if_invalid_rust_name(lib_name)
   }
 
-  use_rextendr_template(
-    "entrypoint.c",
-    save_as = file.path("src", "entrypoint.c"),
-    overwrite = TRUE,
-    data = list(mod_name = mod_name)
-  )
-
-  use_rextendr_template(
-    "Makevars.in",
-    save_as = file.path("src", "Makevars.in"),
-    overwrite = TRUE,
-    data = list(lib_name = lib_name)
-  )
-
-  use_rextendr_template(
-    "Makevars.win.in",
-    save_as = file.path("src", "Makevars.win.in"),
-    overwrite = TRUE,
-    data = list(lib_name = lib_name)
-  )
-
-  use_rextendr_template(
-    "cleanup",
-    save_as = file.path("cleanup"),
-    overwrite = TRUE
-  )
-
-  use_rextendr_template(
-    "cleanup.win",
-    save_as = file.path("cleanup.win"),
-    overwrite = TRUE
-  )
-
-  use_rextendr_template(
-    "document.R",
-    save_as = file.path("tools", "document.R"),
-    overwrite = TRUE,
-    data = list(mod_name = mod_name)
-  )
-
-  use_rextendr_template(
-    "msrv.R",
-    save_as = file.path("tools", "msrv.R"),
-    overwrite = TRUE
-  )
-
-  use_rextendr_template(
-    "config.R",
-    save_as = file.path("tools", "config.R"),
-    overwrite = TRUE
-  )
-
-  # add configure and configure.win templates
-  use_rextendr_template(
-    "configure",
-    save_as = "configure",
-    overwrite = TRUE
-  )
-
-  use_rextendr_template(
-    "configure.win",
-    save_as = "configure.win",
-    overwrite = TRUE
-  )
+  for (template in setdiff(names(.scaffold), .scaffold_user_owned)) {
+    use_rextendr_template(
+      template,
+      save_as = glue::glue(.scaffold[[template]]),
+      overwrite = TRUE,
+      data = list(lib_name = lib_name, mod_name = mod_name)
+    )
+  }
 
   # remove deprecated scaffolding
   unlink(file.path("src", "rust", c("document.c", "document.rs")))

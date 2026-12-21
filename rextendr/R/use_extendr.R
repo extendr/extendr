@@ -1,3 +1,46 @@
+# Template files mapped to their destination paths in a generated package
+.scaffold <- c(
+  "entrypoint.c" = "src/entrypoint.c",
+  "Makevars.in" = "src/Makevars.in",
+  "Makevars.win.in" = "src/Makevars.win.in",
+  "cleanup" = "cleanup",
+  "cleanup.win" = "cleanup.win",
+  "_gitignore" = "src/.gitignore",
+  "Cargo.toml.template" = "src/rust/Cargo.toml",
+  "lib.rs" = "src/rust/src/lib.rs",
+  "win.def" = "src/{pkg_name}-win.def",
+  "extendr-wrappers.R" = "R/extendr-wrappers.R",
+  "document.R" = "tools/document.R",
+  "msrv.R" = "tools/msrv.R",
+  "config.R" = "tools/config.R",
+  "configure" = "configure",
+  "configure.win" = "configure.win"
+)
+
+# Templates that users may edit, skipped in update_scaffold()
+.scaffold_user_owned <- c(
+  "_gitignore",
+  "Cargo.toml.template",
+  "lib.rs",
+  "extendr-wrappers.R"
+)
+
+# Generated paths excluded from the package build
+.scaffold_build_ignore <- c(
+  "src/.cargo",
+  "src/rust/vendor",
+  "src/rust/target",
+  "src/Makevars",
+  "src/Makevars.win"
+)
+
+# Generated paths excluded from git
+.scaffold_git_ignore <- c(
+  "src/rust/vendor",
+  "src/Makevars",
+  "src/Makevars.win"
+)
+
 #' Set up a package for use with Rust extendr code
 #'
 #' Create the scaffolding needed to add Rust extendr code to an R package.
@@ -115,59 +158,6 @@ use_extendr <- function(
     throw_if_invalid_rust_name(lib_name)
   }
 
-  src_dir <- rprojroot::find_package_root_file("src")
-  r_dir <- rprojroot::find_package_root_file("R")
-
-  if (!dir.exists(r_dir)) {
-    dir.create(r_dir)
-    cli::cli_alert_success("Creating {.file R/}.")
-  }
-
-  rust_src_dir <- file.path(src_dir, "rust", "src")
-  if (!dir.exists(rust_src_dir)) {
-    dir.create(rust_src_dir, recursive = TRUE)
-    cli::cli_alert_success("Creating {.file src/rust/src/}.")
-  }
-
-  use_rextendr_template(
-    "entrypoint.c",
-    save_as = file.path("src", "entrypoint.c"),
-    overwrite = overwrite,
-    data = list(mod_name = mod_name)
-  )
-
-  use_rextendr_template(
-    "Makevars.in",
-    save_as = file.path("src", "Makevars.in"),
-    overwrite = overwrite,
-    data = list(lib_name = lib_name)
-  )
-
-  use_rextendr_template(
-    "Makevars.win.in",
-    save_as = file.path("src", "Makevars.win.in"),
-    overwrite = overwrite,
-    data = list(lib_name = lib_name)
-  )
-
-  use_rextendr_template(
-    "cleanup",
-    save_as = file.path("cleanup"),
-    overwrite = overwrite
-  )
-
-  use_rextendr_template(
-    "cleanup.win",
-    save_as = file.path("cleanup.win"),
-    overwrite = overwrite
-  )
-
-  use_rextendr_template(
-    "_gitignore",
-    save_as = file.path("src", ".gitignore"),
-    overwrite = overwrite
-  )
-
   # fetch extendr-api version from options
   # this is defined in zzz.R
   # defaults to latest stable version or falls back to "*"
@@ -194,72 +184,30 @@ use_extendr <- function(
     )
   )
 
-  use_rextendr_template(
-    "Cargo.toml.template",
-    save_as = file.path("src", "rust", "Cargo.toml"),
-    overwrite = overwrite,
-    data = list(cargo_toml_content = cargo_toml_content)
+  scaffold_data <- list(
+    cargo_toml_content = cargo_toml_content,
+    lib_name = lib_name,
+    mod_name = mod_name,
+    pkg_name = pkg_name
   )
 
-  use_rextendr_template(
-    "lib.rs",
-    save_as = file.path("src", "rust", "src", "lib.rs"),
-    overwrite = overwrite,
-    data = list(mod_name = mod_name)
+  # create scaffold directories
+  walk(
+    unique(dirname(.scaffold)),
+    dir.create,
+    recursive = TRUE,
+    showWarnings = FALSE
   )
 
-  use_rextendr_template(
-    "win.def",
-    save_as = file.path("src", paste0(pkg_name, "-win.def")),
-    overwrite = overwrite,
-    data = list(mod_name = mod_name)
-  )
-
-  use_rextendr_template(
-    "extendr-wrappers.R",
-    save_as = file.path("R", "extendr-wrappers.R"),
-    overwrite = FALSE,
-    data = list(pkg_name = pkg_name)
-  )
-
-  # create tools directory if it does not exist
-  if (!dir.exists("tools")) {
-    dir.create("tools")
+  for (template in names(.scaffold)) {
+    is_wrapper <- template == "extendr-wrappers.R"
+    use_rextendr_template(
+      template,
+      save_as = glue::glue(.scaffold[[template]]),
+      overwrite = if (is_wrapper) FALSE else overwrite,
+      data = scaffold_data
+    )
   }
-
-  use_rextendr_template(
-    "document.R",
-    save_as = file.path("tools", "document.R"),
-    overwrite = overwrite,
-    data = list(mod_name = mod_name)
-  )
-
-  # add msrv.R template
-  use_rextendr_template(
-    "msrv.R",
-    save_as = file.path("tools", "msrv.R"),
-    overwrite = overwrite
-  )
-
-  # add config.R template
-  use_rextendr_template(
-    "config.R",
-    save_as = file.path("tools", "config.R"),
-    overwrite = overwrite
-  )
-
-  # add configure and configure.win templates
-  use_rextendr_template(
-    "configure",
-    save_as = "configure",
-    overwrite = overwrite
-  )
-
-  use_rextendr_template(
-    "configure.win",
-    save_as = "configure.win",
-    overwrite = overwrite
-  )
 
   # create settings.json file when running in VS Code or Positron
   ide_envvars <- Sys.getenv(c(
@@ -286,29 +234,8 @@ use_extendr <- function(
   # Set the minimum version of R to 4.2 which is 64 bit
   usethis::use_package("R", "Depends", "4.2")
 
-  # the temporary cargo directory must be ignored
-  usethis::use_build_ignore("src/.cargo")
-
-  # ensure that the vendor directory is ignored
-  usethis::use_build_ignore(
-    file.path("src", "rust", "vendor")
-  )
-
-  usethis::use_git_ignore(
-    file.path("src", "rust", "vendor")
-  )
-
-  # ensure that the target directory is ignored
-  usethis::use_build_ignore(
-    file.path("src", "rust", "target")
-  )
-
-  # the src/Makevars should be created each time the package
-  # is built. This is handled via the configure file
-  usethis::use_build_ignore("src/Makevars")
-  usethis::use_git_ignore("src/Makevars")
-  usethis::use_build_ignore("src/Makevars.win")
-  usethis::use_git_ignore("src/Makevars.win")
+  usethis::use_build_ignore(.scaffold_build_ignore)
+  usethis::use_git_ignore(.scaffold_git_ignore)
 
   cli::cli_alert_success(
     "Finished configuring {.pkg extendr} for package {.pkg {pkg_name}}."
@@ -375,6 +302,7 @@ throw_if_invalid_rust_name <- function(name, call = caller_env()) {
     )
   }
 }
+
 #' Write templates from `inst/templates`
 #'
 #' `use_rextendr_template()` is a wrapper around `usethis::use_template()` when
