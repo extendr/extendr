@@ -83,19 +83,18 @@ test_that("use_extendr() writes package, module, crate, and library names to the
   local_package("test.pkg")
   use_extendr(crate_name = "test_crate", lib_name = "test_lib", quiet = TRUE)
 
-  # fmt: skip
   expected <- c(
     "R/extendr-wrappers.R" = "@useDynLib test.pkg,",
-    "src/entrypoint.c"     = "R_init_test_pkg_extendr",
+    "src/entrypoint.c" = "R_init_test_pkg_extendr",
     "src/test.pkg-win.def" = "R_init_test_pkg",
-    "src/rust/src/lib.rs"  = "mod test_pkg;",
-    "tools/document.R"     = "wrap__make_test_pkg_wrappers",
-    "src/rust/Cargo.toml"  = "name = 'test_crate'",
-    "src/rust/Cargo.toml"  = "name = 'test_lib'",
-    "src/Makevars.in"      = "libtest_lib.a",
-    "src/Makevars.in"      = "-ltest_lib",
-    "src/Makevars.win.in"  = "libtest_lib.a",
-    "src/Makevars.win.in"  = "-ltest_lib"
+    "src/rust/src/lib.rs" = "mod test_pkg;",
+    "tools/document.R" = "wrap__make_test_pkg_wrappers",
+    "src/rust/Cargo.toml" = "name = 'test_crate'",
+    "src/rust/Cargo.toml" = "name = 'test_lib'",
+    "src/Makevars.in" = "libtest_lib.a",
+    "src/Makevars.in" = "-ltest_lib",
+    "src/Makevars.win.in" = "libtest_lib.a",
+    "src/Makevars.win.in" = "-ltest_lib"
   )
   observed <- map_chr(names(expected), brio::read_file)
 
@@ -106,16 +105,15 @@ test_that("use_extendr() preserves capital letters in the package name", {
   local_package("TestPkg")
   use_extendr(quiet = TRUE)
 
-  # fmt: skip
   expected <- c(
     "R/extendr-wrappers.R" = "@useDynLib TestPkg,",
-    "src/entrypoint.c"     = "R_init_TestPkg_extendr",
-    "src/TestPkg-win.def"  = "R_init_TestPkg",
-    "src/rust/src/lib.rs"  = "mod TestPkg;",
-    "tools/document.R"     = "wrap__make_TestPkg_wrappers",
-    "src/rust/Cargo.toml"  = "name = 'TestPkg'",
-    "src/Makevars.in"      = "-lTestPkg",
-    "src/Makevars.win.in"  = "-lTestPkg"
+    "src/entrypoint.c" = "R_init_TestPkg_extendr",
+    "src/TestPkg-win.def" = "R_init_TestPkg",
+    "src/rust/src/lib.rs" = "mod TestPkg;",
+    "tools/document.R" = "wrap__make_TestPkg_wrappers",
+    "src/rust/Cargo.toml" = "name = 'TestPkg'",
+    "src/Makevars.in" = "-lTestPkg",
+    "src/Makevars.win.in" = "-lTestPkg"
   )
   observed <- map_chr(names(expected), brio::read_file)
 
