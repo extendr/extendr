@@ -1,8 +1,3 @@
-test_that("vendor_crates() errors when no Rust crate is found", {
-  local_package("testpkg")
-  expect_error(vendor_crates(quiet = TRUE), "cannot be found")
-})
-
 test_that("vendor_crates() vendors dependencies", {
   skip_on_cran()
   withr::local_options(rextendr.extendr_deps = list(`extendr-api` = "*"))
@@ -37,6 +32,11 @@ test_that("vendor_crates() vendors dependencies", {
       'directory = "vendor"'
     )
   )
+})
+
+test_that("vendor_crates() errors when no Rust crate is found", {
+  local_package("testpkg")
+  expect_error(vendor_crates(quiet = TRUE), "cannot be found")
 })
 
 test_that("vendor_crates() removes the vendor directory when clean = TRUE", {
