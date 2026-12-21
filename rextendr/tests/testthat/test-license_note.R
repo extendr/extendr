@@ -12,12 +12,11 @@ test_that("write_license_note() validates its arguments", {
 test_that("write_license_note() errors without a Cargo manifest", {
   local_package("testpkg")
   dir.create(file.path("src", "rust"), recursive = TRUE)
-
   expect_error(write_license_note(quiet = TRUE))
 })
 
 # resolving dependency metadata requires a network connection
-test_that("write_license_note() lists the Rust dependencies", {
+test_that("write_license_note() lists Rust dependencies", {
   skip_on_cran()
   local_package("testpkg")
   use_extendr(quiet = TRUE)
@@ -40,7 +39,6 @@ test_that("write_license_note() keeps an existing file when force = FALSE", {
   local_package("testpkg")
   use_extendr(quiet = TRUE)
   brio::write_lines("old", "LICENSE.note")
-
   expect_message(write_license_note(force = FALSE), "already exists")
   expect_identical(brio::read_lines("LICENSE.note"), "old")
 })
