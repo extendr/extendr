@@ -41,6 +41,25 @@ macros::gen_from_iterator_impl!(
     SEXP: REALSXP
 );
 
+macros::gen_from_iterator_map!(
+    vector_type: Doubles,
+    underlying_type: f64,
+    r_prefix: REAL,
+    SEXP: REALSXP,
+    owned: [
+        f32 => f64::from,
+        u32 => f64::from,
+        Option<f32> => |v: Option<f32>| v.map_or(f64::na(), f64::from),
+        Option<u32> => |v: Option<u32>| v.map_or(f64::na(), f64::from),
+        Option<f64> => |v: Option<f64>| v.unwrap_or(f64::na()),
+    ],
+    borrowed: [
+        f32 => |v: &f32| f64::from(*v),
+        u32 => |v: &u32| f64::from(*v),
+        Rfloat => |v: &Rfloat| f64::from(*v),
+    ],
+);
+
 impl Doubles {
     /// Get a region of elements from the vector.
     pub fn get_region(&self, index: usize, dest: &mut [Rfloat]) -> usize {
@@ -118,6 +137,26 @@ impl TryFrom<Vec<f64>> for Doubles {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn from_iterator_converts() {
+        test! {
+            let expected = Doubles::from_values([1.0, 2.0, 3.0]);
+            assert_eq!([1_f32, 2.0, 3.0].into_iter().collect::<Doubles>(), expected);
+            assert_eq!([1_f32, 2.0, 3.0].iter().collect::<Doubles>(), expected);
+            assert_eq!([1_u32, 2, 3].into_iter().collect::<Doubles>(), expected);
+            assert_eq!([1_u32, 2, 3].iter().collect::<Doubles>(), expected);
+
+            let rfloats = [Rfloat::from(1.0), Rfloat::from(2.0), Rfloat::from(3.0)];
+            assert_eq!(rfloats.iter().collect::<Doubles>(), expected);
+
+            let with_na = [Some(1.0), None].into_iter().collect::<Doubles>();
+            assert_eq!(with_na.elt(0), 1.0);
+            assert!(with_na.elt(1).is_na());
+            assert!([Some(1_f32), None].into_iter().collect::<Doubles>().elt(1).is_na());
+            assert!([Some(1_u32), None].into_iter().collect::<Doubles>().elt(1).is_na());
+        }
+    }
 
     #[test]
     fn new() {

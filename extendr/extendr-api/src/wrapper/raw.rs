@@ -55,6 +55,16 @@ impl Raw {
     }
 }
 
+use extendr_ffi::SEXPTYPE::RAWSXP;
+macros::gen_from_iterator_map!(
+    vector_type: Raw,
+    underlying_type: u8,
+    r_prefix: RAW,
+    SEXP: RAWSXP,
+    owned: [u8 => |v| v],
+    borrowed: [u8 => |v: &u8| *v],
+);
+
 impl std::fmt::Debug for Raw {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str("Raw")?;
@@ -67,6 +77,28 @@ impl From<Option<Raw>> for Robj {
         match value {
             None => nil_value(),
             Some(value) => value.into(),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::prelude::*;
+
+    #[test]
+    fn from_iterator() {
+        test! {
+            let bytes = (1..=3).collect::<Raw>();
+            assert_eq!(bytes.as_slice(), &[1, 2, 3]);
+
+            let bytes = [1_u8, 2, 3].iter().collect::<Raw>();
+            assert_eq!(bytes.as_slice(), &[1, 2, 3]);
+
+            let evens = (1..=6).filter(|x| x % 2 == 0).collect::<Raw>();
+            assert_eq!(evens.as_slice(), &[2, 4, 6]);
+
+            let empty = std::iter::empty::<u8>().collect::<Raw>();
+            assert_eq!(empty.len(), 0);
         }
     }
 }

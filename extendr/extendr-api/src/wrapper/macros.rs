@@ -196,5 +196,46 @@ macro_rules! gen_from_iterator_impl {
     };
 }
 
+/// Generates `FromIterator` impls that convert each item with the given function.
+macro_rules! gen_from_iterator_map {
+    (
+        vector_type: $type : ident,
+        underlying_type: $underlying_type : ty,
+        r_prefix: $r_prefix : ident,
+        SEXP: $sexp : ident,
+        owned: [$($owned : ty => $owned_convert : expr),* $(,)?],
+        borrowed: [$($borrowed : ty => $borrowed_convert : expr),* $(,)?] $(,)?
+    ) => {
+        $(
+            impl FromIterator<$owned> for $type {
+                fn from_iter<T: IntoIterator<Item = $owned>>(iter: T) -> Self {
+                    let robj = collect_vector(
+                        $sexp,
+                        |s| unsafe { extendr_ffi::$r_prefix(s).cast::<$underlying_type>() },
+                        iter.into_iter(),
+                        $owned_convert,
+                    );
+                    $type { robj }
+                }
+            }
+        )*
+
+        $(
+            impl<'a> FromIterator<&'a $borrowed> for $type {
+                fn from_iter<T: IntoIterator<Item = &'a $borrowed>>(iter: T) -> Self {
+                    let robj = collect_vector(
+                        $sexp,
+                        |s| unsafe { extendr_ffi::$r_prefix(s).cast::<$underlying_type>() },
+                        iter.into_iter(),
+                        $borrowed_convert,
+                    );
+                    $type { robj }
+                }
+            }
+        )*
+    };
+}
+
 pub(in crate::wrapper) use gen_from_iterator_impl;
+pub(in crate::wrapper) use gen_from_iterator_map;
 pub(in crate::wrapper) use gen_vector_wrapper_impl;
