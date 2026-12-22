@@ -1,23 +1,27 @@
 test_that("rust_sitrep() reports missing cargo and rustup", {
   local_mocked_bindings(try_exec_cmd = function(...) NA_character_)
 
-  msg <- conditionMessage(expect_message(rust_sitrep()))
-
-  expect_match(msg, "Cannot determine host, toolchain, and targets")
-  expect_match(msg, "is required to build")
-  expect_match(msg, "https://rustup.rs/", fixed = TRUE)
+  expect_message(rust_sitrep()) |>
+    conditionMessage() |>
+    expect_match("Cannot determine host, toolchain, and targets") |>
+    expect_match("is required to build") |>
+    expect_match("https://rustup.rs/", fixed = TRUE)
 })
 
 test_that("rust_sitrep() reports missing rustup when cargo is found", {
   local_mocked_bindings(try_exec_cmd = function(cmd, ...) {
-    if (cmd == "cargo") "cargo 1.0.0 (0000000 0000-00-00)" else NA_character_
+    if (cmd == "cargo") {
+      "cargo 1.0.0 (0000000 0000-00-00)"
+    } else {
+      NA_character_
+    }
   })
 
-  msg <- conditionMessage(expect_message(rust_sitrep()))
-
-  expect_match(msg, "1.0.0 (0000000 0000-00-00)", fixed = TRUE)
-  expect_match(msg, "Cannot determine host, toolchain, and targets")
-  expect_no_match(msg, "is required to build")
+  expect_message(rust_sitrep()) |>
+    conditionMessage() |>
+    expect_match("1.0.0 (0000000 0000-00-00)", fixed = TRUE) |>
+    expect_match("Cannot determine host, toolchain, and targets") |>
+    expect_no_match("is required to build")
 })
 
 test_that("rust_sitrep() reports a missing toolchain", {
@@ -35,10 +39,10 @@ test_that("rust_sitrep() reports a missing toolchain", {
     }
   })
 
-  msg <- conditionMessage(expect_message(rust_sitrep()))
-
-  expect_match(msg, "host: arch-pc-os-tool")
-  expect_match(msg, "stable-arch-pc-os-tool is required to be installed")
+  expect_message(rust_sitrep()) |>
+    conditionMessage() |>
+    expect_match("host: arch-pc-os-tool") |>
+    expect_match("stable-arch-pc-os-tool is required to be installed")
 })
 
 test_that("rust_sitrep() reports a toolchain that does not match the host", {
@@ -56,10 +60,10 @@ test_that("rust_sitrep() reports a toolchain that does not match the host", {
     }
   })
 
-  msg <- conditionMessage(expect_message(rust_sitrep()))
-
-  expect_match(msg, "not-a-valid-toolchain")
-  expect_match(msg, "stable-arch-pc-os-tool is required to be installed")
+  expect_message(rust_sitrep()) |>
+    conditionMessage() |>
+    expect_match("not-a-valid-toolchain") |>
+    expect_match("stable-arch-pc-os-tool is required to be installed")
 })
 
 test_that("rust_sitrep() suggests a default toolchain matching the host", {
@@ -77,10 +81,10 @@ test_that("rust_sitrep() suggests a default toolchain matching the host", {
     }
   })
 
-  msg <- conditionMessage(expect_message(rust_sitrep()))
-
-  expect_match(msg, "should be default: stable-arch-pc-os-tool")
-  expect_match(msg, "rustup default stable-arch-pc-os-tool", fixed = TRUE)
+  expect_message(rust_sitrep()) |>
+    conditionMessage() |>
+    expect_match("should be default: stable-arch-pc-os-tool") |>
+    expect_match("rustup default stable-arch-pc-os-tool")
 })
 
 test_that("rust_sitrep() detects the host when no default toolchain is set", {
@@ -98,11 +102,11 @@ test_that("rust_sitrep() detects the host when no default toolchain is set", {
     }
   })
 
-  msg <- conditionMessage(expect_message(rust_sitrep()))
-
-  expect_match(msg, "host: arch-pc-os-tool")
-  expect_match(msg, "should be default: stable-arch-pc-os-tool")
-  expect_match(msg, "is required to build")
+  expect_message(rust_sitrep()) |>
+    conditionMessage() |>
+    expect_match("host: arch-pc-os-tool") |>
+    expect_match("should be default: stable-arch-pc-os-tool") |>
+    expect_match("is required to build")
 })
 
 test_that("rust_sitrep() reports a missing target", {
@@ -122,7 +126,7 @@ test_that("rust_sitrep() reports a missing target", {
     }
   })
 
-  msg <- conditionMessage(expect_message(rust_sitrep()))
-
-  expect_match(msg, "Target x86_64-pc-linux-gnu is required")
+  expect_message(rust_sitrep()) |>
+    conditionMessage() |>
+    expect_match("Target x86_64-pc-linux-gnu is required")
 })
