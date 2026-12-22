@@ -115,10 +115,17 @@ test_that("devtools::document() generates wrappers", {
   devtools::document()
 
   wrappers <- brio::read_file(file.path("R", "extendr-wrappers.R"))
-  use_dyn_lib <- "@useDynLib testPackage, .registration = TRUE"
 
-  expect_match(wrappers, use_dyn_lib, fixed = TRUE)
-  expect_match(wrappers, "hello <- function(name)", fixed = TRUE)
+  expect_match(
+    wrappers,
+    "@useDynLib testPackage, .registration = TRUE",
+    fixed = TRUE
+  )
+  expect_match(
+    wrappers,
+    "hello <- function(name)",
+    fixed = TRUE
+  )
 })
 
 test_that("devtools::document() works for paths with spaces", {
