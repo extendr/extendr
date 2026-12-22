@@ -295,10 +295,8 @@ mod test {
         #[case] array: Array<ElementType, DimType>,
         #[case] r_expr: &str,
     ) where
-        Robj: TryFrom<Array<ElementType, DimType>>,
-        for<'a> Robj: TryFrom<&'a Array<ElementType, DimType>>,
-        <robj::Robj as TryFrom<Array<ElementType, DimType>>>::Error: std::fmt::Debug,
-        for<'a> <robj::Robj as TryFrom<&'a Array<ElementType, DimType>>>::Error: std::fmt::Debug,
+        ElementType: Copy + ToVectorValue,
+        DimType: Dimension,
     {
         // Tests for the Rust → R conversion, so we therefore perform the
         // comparison in R
