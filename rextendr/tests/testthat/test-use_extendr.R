@@ -1,25 +1,8 @@
-scaffold_files <- c(
-  "cleanup",
-  "cleanup.win",
-  "configure",
-  "configure.win",
-  "R/extendr-wrappers.R",
-  "src/.gitignore",
-  "src/entrypoint.c",
-  "src/Makevars.in",
-  "src/Makevars.win.in",
-  "src/testpkg-win.def",
-  "src/rust/Cargo.toml",
-  "src/rust/src/lib.rs",
-  "tools/config.R",
-  "tools/document.R",
-  "tools/msrv.R"
-)
-
 # use-extendr ------------------------------------------------------------
 test_that("use_extendr() builds scaffolding", {
   local_package("testpkg")
   use_extendr(quiet = TRUE)
+  scaffold_files <- map_chr(.scaffold, glue::glue, pkg_name = "testpkg")
   expect_all_true(file.exists(scaffold_files))
   expect_all_true(file.size(scaffold_files) > 0)
 })
@@ -132,23 +115,21 @@ test_that("use_extendr() updates .Rbuildignore and .gitignore", {
   local_package("testpkg")
   use_extendr(quiet = TRUE)
 
-  build_ignore <- c(
-    "^src/\\.cargo$",
-    "^src/rust/vendor$",
-    "^src/rust/target$",
-    "^src/Makevars$",
-    "^src/Makevars\\.win$"
+  expect_contains(
+    brio::read_lines(".Rbuildignore"),
+    utils::glob2rx(.scaffold_build_ignore)
   )
-  git_ignore <- c("src/rust/vendor", "src/Makevars", "src/Makevars.win")
-
-  expect_contains(brio::read_lines(".Rbuildignore"), build_ignore)
-  expect_contains(brio::read_lines(".gitignore"), git_ignore)
+  expect_contains(
+    brio::read_lines(".gitignore"),
+    .scaffold_git_ignore
+  )
 })
 
 test_that("use_extendr() overwrites all files but the wrappers when overwrite = TRUE", {
   local_package("testpkg")
   use_extendr(quiet = TRUE)
 
+  scaffold_files <- map_chr(.scaffold, glue::glue, pkg_name = "testpkg")
   walk(scaffold_files, function(path) brio::write_lines("modified", path))
   use_extendr(overwrite = TRUE, quiet = TRUE)
 
@@ -156,7 +137,7 @@ test_that("use_extendr() overwrites all files but the wrappers when overwrite = 
     identical(brio::read_lines(path), "modified")
   })
 
-  expect_identical(scaffold_files[is_modified], "R/extendr-wrappers.R")
+  expect_identical(unname(scaffold_files[is_modified]), "R/extendr-wrappers.R")
 })
 
 # this is equivalent to overwrite = NULL in non-interactive sessions
@@ -164,6 +145,7 @@ test_that("use_extendr() keeps existing files when overwrite = FALSE", {
   local_package("testpkg")
   use_extendr(quiet = TRUE)
 
+  scaffold_files <- map_chr(.scaffold, glue::glue, pkg_name = "testpkg")
   walk(scaffold_files, function(path) brio::write_lines("modified", path))
   use_extendr(overwrite = FALSE, quiet = TRUE)
 
