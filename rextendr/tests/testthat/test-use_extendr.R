@@ -21,6 +21,7 @@ test_that("use_extendr() builds scaffolding", {
   local_package("testpkg")
   use_extendr(quiet = TRUE)
   expect_all_true(file.exists(scaffold_files))
+  expect_all_true(file.size(scaffold_files) > 0)
 })
 
 test_that("use_extendr() writes Cargo.toml", {
