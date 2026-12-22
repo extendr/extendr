@@ -69,9 +69,6 @@ just document
 # run the testthat suite, or a single file by name
 just test
 just test knitr
-
-# accept updated snapshots
-just update-snaps
 ```
 
 **Checking**
