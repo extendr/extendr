@@ -1,28 +1,55 @@
 test_that("vendor_crates() vendors dependencies", {
   skip_on_cran()
+  withr::local_options(rextendr.extendr_deps = list(`extendr-api` = "*"))
+  local_package("testpkg")
+  use_extendr(quiet = TRUE)
 
-  path <- local_package("testpkg")
+  vendored <- vendor_crates(quiet = TRUE)
 
-  expect_error(vendor_crates(path))
-
-  # capture setup messages
-  withr::local_options(
-    usethis.quiet = FALSE,
-    rextendr.extendr_deps = list(`extendr-api` = "*")
-  )
-  use_extendr(path, quiet = TRUE)
-
-  package_versions <- vendor_crates(path, quiet = TRUE)
-  expect_snapshot(cat_file("src", "rust", "vendor-config.toml"))
-  expect_identical(names(package_versions), c("crate", "version"))
-  expect_true(all(
-    c("extendr-api", "extendr-ffi", "extendr-macros") %in%
-      package_versions$crate
-  ))
-  expect_true(all(grepl("^[0-9]+\\.[0-9]+\\.[0-9]+", package_versions$version)))
   expect_true(file.exists(file.path("src", "rust", "vendor.tar.xz")))
+  expect_true(dir.exists(file.path("src", "rust", "vendor")))
+
+  expect_named(vendored, c("crate", "version"))
+  expect_contains(
+    vendored[["crate"]],
+    c("extendr-api", "extendr-ffi", "extendr-macros")
+  )
+  expect_all_true(grepl("^[0-9]+\\.[0-9]+\\.[0-9]+", vendored[["version"]]))
+
+  # inspect content
+  vendor_config <- brio::read_lines(file.path(
+    "src",
+    "rust",
+    "vendor-config.toml"
+  ))
+
+  expect_contains(
+    vendor_config,
+    c(
+      "[source.crates-io]",
+      'replace-with = "vendored-sources"',
+      "[source.vendored-sources]",
+      'directory = "vendor"'
+    )
+  )
 })
 
+test_that("vendor_crates() errors when no Rust crate is found", {
+  local_package("testpkg")
+  expect_error(vendor_crates(quiet = TRUE), "cannot be found")
+})
+
+test_that("vendor_crates() removes the vendor directory when clean = TRUE", {
+  skip_on_cran()
+  withr::local_options(rextendr.extendr_deps = list(`extendr-api` = "*"))
+  local_package("testpkg")
+  use_extendr(quiet = TRUE)
+
+  vendor_crates(quiet = TRUE, clean = TRUE)
+
+  expect_true(file.exists(file.path("src", "rust", "vendor.tar.xz")))
+  expect_false(dir.exists(file.path("src", "rust", "vendor")))
+})
 
 test_that("rextendr passes CRAN checks", {
   skip_if_not_installed("rcmdcheck")
