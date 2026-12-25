@@ -9,8 +9,11 @@
 //! This module exports two functions, `protect(sexp)` and `unprotect(sexp)`.
 
 use once_cell::sync::Lazy;
-use std::collections::hash_map::{Entry, HashMap};
-use std::sync::Mutex;
+use std::{
+    collections::hash_map::{Entry, HashMap},
+    hash::{BuildHasherDefault, Hasher},
+    sync::Mutex,
+};
 
 use extendr_ffi::{
     R_NilValue, R_PreserveObject, R_ReleaseObject, R_xlen_t, Rf_allocVector, Rf_protect,
@@ -64,6 +67,30 @@ pub(crate) unsafe fn unprotect(sexp: SEXP) {
 pub const INITIAL_PRESERVATION_SIZE: usize = 100000;
 pub const EXTRA_PRESERVATION_SIZE: usize = 100000;
 
+// Hash a SEXP address.
+#[derive(Default)]
+struct SexpHasher(u64);
+
+impl Hasher for SexpHasher {
+    fn finish(&self) -> u64 {
+        self.0
+    }
+
+    fn write(&mut self, bytes: &[u8]) {
+        for byte in bytes {
+            self.write_usize(*byte as usize);
+        }
+    }
+
+    fn write_usize(&mut self, x: usize) {
+        self.0 = (self.0 ^ x as u64)
+            .wrapping_mul(0x9E37_79B9_7F4A_7C15)
+            .rotate_left(26);
+    }
+}
+
+type Objects = HashMap<SendSEXP, Object, BuildHasherDefault<SexpHasher>>;
+
 // `Object` is a manual reference counting mechanism that is used for each SEXP.
 // `refcount` is the number of times the SEXP is accessed.
 // `index` is the index of the SEXP in the preservation vector.
@@ -86,7 +113,10 @@ struct Ownership {
     max_index: usize,
 
     // A hash map from SEXP address to object.
-    objects: HashMap<SendSEXP, Object>,
+    objects: Objects,
+
+    // Released indexes to reuse.
+    free: Vec<usize>,
 }
 
 impl Ownership {
@@ -99,7 +129,11 @@ impl Ownership {
                 preservation: preservation.into(),
                 cur_index: 0,
                 max_index: INITIAL_PRESERVATION_SIZE,
-                objects: HashMap::with_capacity(INITIAL_PRESERVATION_SIZE),
+                objects: Objects::with_capacity_and_hasher(
+                    INITIAL_PRESERVATION_SIZE,
+                    Default::default(),
+                ),
+                free: Vec::new(),
             }
         }
     }
@@ -111,7 +145,7 @@ impl Ownership {
         R_PreserveObject(new_sexp);
         let old_sexp = self.preservation.inner();
 
-        let mut new_objects = HashMap::with_capacity(new_size);
+        let mut new_objects = Objects::with_capacity_and_hasher(new_size, Default::default());
 
         // copy non-null elements to new vector and hashmap.
         let mut j = 0;
@@ -134,6 +168,7 @@ impl Ownership {
         self.cur_index = j;
         self.max_index = new_size;
         self.objects = new_objects;
+        self.free.clear();
     }
 
     unsafe fn protect(&mut self, sexp: SEXP) {
@@ -147,7 +182,7 @@ impl Ownership {
         // > of a protected list are automatically protected." 5.9.1
         Rf_protect(sexp);
 
-        if self.cur_index == self.max_index {
+        if self.free.is_empty() && self.cur_index == self.max_index {
             self.garbage_collect();
         }
 
@@ -157,23 +192,22 @@ impl Ownership {
             ref mut cur_index,
             ref mut max_index,
             ref mut objects,
+            ref mut free,
         } = *self;
 
         let mut entry = objects.entry(send_sexp);
         let preservation_sexp = preservation.inner();
         match entry {
             Entry::Occupied(ref mut occupied) => {
-                if occupied.get().refcount == 0 {
-                    // Address re-used - re-set the sexp.
-                    SET_VECTOR_ELT(preservation_sexp, occupied.get().index as R_xlen_t, sexp);
-                }
                 occupied.get_mut().refcount += 1;
             }
             Entry::Vacant(vacant) => {
-                let index = *cur_index;
-                SET_VECTOR_ELT(preservation_sexp, index as R_xlen_t, sexp);
-                *cur_index += 1;
+                let index = free.pop().unwrap_or_else(|| {
+                    *cur_index += 1;
+                    *cur_index - 1
+                });
                 assert!(index != *max_index);
+                SET_VECTOR_ELT(preservation_sexp, index as R_xlen_t, sexp);
                 let refcount = 1;
                 vacant.insert(Object { refcount, index });
             }
@@ -189,23 +223,16 @@ impl Ownership {
             cur_index: _,
             max_index: _,
             ref mut objects,
+            ref mut free,
         } = self;
 
-        let mut entry = objects.entry(send_sexp);
-        match entry {
-            Entry::Occupied(ref mut occupied) => {
-                let object = occupied.get_mut();
-                if object.refcount == 0 {
-                    panic!("Attempt to unprotect an already unprotected object.")
-                } else {
-                    object.refcount -= 1;
-                    if object.refcount == 0 {
-                        // Clear the preservation vector, but keep the hash table entry.
-                        // It is hard to clear the hash table entry here because we don't
-                        // have a ref to objects anymore and it is faster to clear them up en-masse.
-                        let preservation_sexp = preservation.inner();
-                        SET_VECTOR_ELT(preservation_sexp, object.index as R_xlen_t, R_NilValue);
-                    }
+        match objects.entry(send_sexp) {
+            Entry::Occupied(mut occupied) => {
+                occupied.get_mut().refcount -= 1;
+                if occupied.get().refcount == 0 {
+                    let index = occupied.remove().index;
+                    SET_VECTOR_ELT(preservation.inner(), index as R_xlen_t, R_NilValue);
+                    free.push(index);
                 }
             }
             Entry::Vacant(_) => {
@@ -221,6 +248,7 @@ impl Ownership {
             cur_index: _,
             max_index: _,
             ref mut objects,
+            free: _,
         } = *self;
 
         let mut entry = objects.entry(sexp.into());
@@ -372,6 +400,29 @@ mod test {
                     own.check_objects();
                 }
 
+                Rf_unprotect(1);
+            });
+        }
+    }
+
+    #[test]
+    fn reuse_test() {
+        test! {
+            single_threaded(|| unsafe {
+                let max_index = OWNERSHIP.lock().expect("lock failed").max_index;
+                let n = max_index * 2;
+                let sexps = Rf_protect(Rf_allocVector(SEXPTYPE::VECSXP, n as R_xlen_t));
+
+                for i in 0..n {
+                    let sexp = Rf_ScalarInteger(1);
+                    SET_VECTOR_ELT(sexps, i as R_xlen_t, sexp);
+                    protect(sexp);
+                    unprotect(sexp);
+                }
+
+                let mut own = OWNERSHIP.lock().expect("lock failed");
+                own.check_objects();
+                assert_eq!(own.max_index, max_index);
                 Rf_unprotect(1);
             });
         }
