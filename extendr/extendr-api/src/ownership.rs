@@ -138,37 +138,20 @@ impl Ownership {
         }
     }
 
-    // Garbage collect the tracking structures.
-    unsafe fn garbage_collect(&mut self) {
-        let new_size = self.cur_index * 2 + EXTRA_PRESERVATION_SIZE;
+    unsafe fn grow(&mut self) {
+        let new_size = self.max_index * 2 + EXTRA_PRESERVATION_SIZE;
         let new_sexp = Rf_allocVector(SEXPTYPE::VECSXP, new_size as R_xlen_t);
         R_PreserveObject(new_sexp);
-        let old_sexp = self.preservation.inner();
 
-        let mut new_objects = Objects::with_capacity_and_hasher(new_size, Default::default());
-
-        // copy non-null elements to new vector and hashmap.
-        let mut j = 0;
-        for (addr, object) in self.objects.iter() {
-            if object.refcount != 0 {
-                SET_VECTOR_ELT(new_sexp, j as R_xlen_t, addr.inner());
-                new_objects.insert(
-                    addr.clone(),
-                    Object {
-                        refcount: object.refcount,
-                        index: j,
-                    },
-                );
-                j += 1;
-            }
+        // Unprotect removes dead entries, so every live object can keep its slot.
+        for (addr, object) in &self.objects {
+            SET_VECTOR_ELT(new_sexp, object.index as R_xlen_t, addr.inner());
         }
 
-        R_ReleaseObject(old_sexp);
-        self.preservation = (new_sexp).into();
-        self.cur_index = j;
+        R_ReleaseObject(self.preservation.inner());
+        self.preservation = new_sexp.into();
         self.max_index = new_size;
-        self.objects = new_objects;
-        self.free.clear();
+        self.objects.reserve(new_size - self.objects.len());
     }
 
     unsafe fn protect(&mut self, sexp: SEXP) {
@@ -182,11 +165,15 @@ impl Ownership {
         // > of a protected list are automatically protected." 5.9.1
         Rf_protect(sexp);
 
-        if self.free.is_empty() && self.cur_index == self.max_index {
-            self.garbage_collect();
+        let send_sexp = sexp.into();
+        // A clone only increments the reference count, even when every slot is in use.
+        if self.free.is_empty()
+            && self.cur_index == self.max_index
+            && !self.objects.contains_key(&send_sexp)
+        {
+            self.grow();
         }
 
-        let send_sexp = sexp.into();
         let Ownership {
             ref mut preservation,
             ref mut cur_index,
@@ -365,7 +352,7 @@ mod test {
     }
 
     #[test]
-    fn collection_test() {
+    fn growth_test() {
         test! {
             single_threaded(|| unsafe {
                 {
@@ -373,7 +360,7 @@ mod test {
                     own.check_objects();
                 }
 
-                // Force a garbage collect.
+                // Exercise growth while reusing released slots.
                 let test_size = INITIAL_PRESERVATION_SIZE + EXTRA_PRESERVATION_SIZE * 5;
 
                 // Make some test objects.
@@ -396,11 +383,37 @@ mod test {
                 {
                     let mut own = OWNERSHIP.lock().expect("protect failed");
                     own.check_objects();
-                    own.garbage_collect();
-                    own.check_objects();
                 }
 
                 Rf_unprotect(1);
+            });
+        }
+    }
+
+    #[test]
+    fn clone_at_capacity_does_not_grow() {
+        test! {
+            single_threaded(|| unsafe {
+                // Use a private table so the starting capacity is independent of test order.
+                let mut own = Ownership::new();
+                let first = Rf_ScalarInteger(0);
+                own.protect(first);
+                for i in 1..INITIAL_PRESERVATION_SIZE {
+                    own.protect(Rf_ScalarInteger(i as i32));
+                }
+                assert_eq!(own.objects.len(), own.max_index);
+
+                own.protect(first);
+                assert_eq!(own.ref_count(first), 2);
+                assert_eq!(own.max_index, INITIAL_PRESERVATION_SIZE);
+
+                // A distinct object still needs a new slot.
+                own.protect(Rf_ScalarInteger(-1));
+                assert!(own.max_index > INITIAL_PRESERVATION_SIZE);
+                assert_eq!(own.objects[&SendSEXP::from(first)].index, 0);
+                assert_eq!(own.ref_count(first), 2);
+                own.check_objects();
+                R_ReleaseObject(own.preservation.inner());
             });
         }
     }
