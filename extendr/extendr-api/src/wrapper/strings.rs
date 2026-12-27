@@ -1,7 +1,8 @@
 use super::*;
 use extendr_ffi::{
-    R_xlen_t, SET_STRING_ELT, STRING_ELT, STRING_IS_SORTED, STRING_NO_NA, STRING_PTR_RO,
+    R_NaString, R_xlen_t, SET_STRING_ELT, STRING_ELT, STRING_IS_SORTED, STRING_NO_NA, STRING_PTR_RO,
 };
+use std::borrow::Cow;
 use std::collections::{BTreeSet, HashSet};
 use std::convert::From;
 use std::iter::FromIterator;
@@ -115,29 +116,69 @@ impl Strings {
 
 impl Attributes for Strings {}
 
-impl<T: AsRef<str>> FromIterator<T> for Strings {
-    /// Convert an iterator to a Strings object.
-    fn from_iter<I: IntoIterator<Item = T>>(iter: I) -> Self {
-        let iter = iter.into_iter();
-        let mut capacity = iter.size_hint().0;
-        let mut robj = Strings::alloc_vector(SEXPTYPE::STRSXP, capacity);
-        let mut n = 0;
-        unsafe {
-            for v in iter {
-                if n == capacity {
-                    capacity = (capacity * 2).max(1);
-                    robj = Robj::from_sexp(Rf_xlengthgets(robj.get(), capacity as R_xlen_t));
-                }
-                SET_STRING_ELT(robj.get_mut(), n as isize, str_to_character(v.as_ref()));
-                n += 1;
+fn collect_strings<T>(iter: impl Iterator<Item = T>, convert: impl Fn(&T) -> SEXP) -> Strings {
+    let mut capacity = iter.size_hint().0;
+    let mut robj = Strings::alloc_vector(SEXPTYPE::STRSXP, capacity);
+    let mut n = 0;
+    unsafe {
+        for v in iter {
+            if n == capacity {
+                capacity = (capacity * 2).max(1);
+                robj = Robj::from_sexp(Rf_xlengthgets(robj.get(), capacity as R_xlen_t));
             }
-            if n < capacity {
-                robj = Robj::from_sexp(Rf_xlengthgets(robj.get(), n as R_xlen_t));
-            }
+            SET_STRING_ELT(robj.get_mut(), n as R_xlen_t, convert(&v));
+            n += 1;
         }
-        Strings { robj }
+        if n < capacity {
+            robj = Robj::from_sexp(Rf_xlengthgets(robj.get(), n as R_xlen_t));
+        }
     }
+    Strings { robj }
 }
+
+macro_rules! gen_strings_from_iterator {
+    ($(<$($lt:lifetime),*> $type:ty),* $(,)?) => {
+        $(
+            impl<$($lt),*> FromIterator<$type> for Strings {
+                fn from_iter<I: IntoIterator<Item = $type>>(iter: I) -> Self {
+                    collect_strings(iter.into_iter(), |v| str_to_character(v.as_ref()))
+                }
+            }
+        )*
+    };
+}
+
+/// `None` becomes `NA`.
+macro_rules! gen_strings_from_option_iterator {
+    ($(<$($lt:lifetime),*> $type:ty),* $(,)?) => {
+        $(
+            impl<$($lt),*> FromIterator<Option<$type>> for Strings {
+                fn from_iter<I: IntoIterator<Item = Option<$type>>>(iter: I) -> Self {
+                    collect_strings(iter.into_iter(), |v| match v {
+                        Some(v) => str_to_character(v.as_ref()),
+                        None => unsafe { R_NaString },
+                    })
+                }
+            }
+        )*
+    };
+}
+
+gen_strings_from_iterator!(
+    <'a> &'a str,
+    <'a, 'b> &'a &'b str,
+    <> String,
+    <'a> &'a String,
+    <> Rstr,
+    <'a> &'a Rstr,
+    <'a> Cow<'a, str>,
+);
+
+gen_strings_from_option_iterator!(
+    <'a> &'a str,
+    <> String,
+    <> Rstr,
+);
 
 impl<T> From<T> for Strings
 where
@@ -266,6 +307,28 @@ impl TryFrom<&Strings> for BTreeSet<Option<&str>> {
 mod tests {
     use super::*;
     use std::collections::{BTreeSet, HashSet};
+
+    #[test]
+    fn from_iterator_converts() {
+        test! {
+            let expected = Strings::from_values(["a", "b"]);
+            let strs = ["a", "b"];
+            let strings = strs.map(String::from);
+            let rstrs = strs.map(Rstr::from);
+            assert_eq!(strs.iter().collect::<Strings>(), expected);
+            assert_eq!(strs.into_iter().collect::<Strings>(), expected);
+            assert_eq!(strings.iter().collect::<Strings>(), expected);
+            assert_eq!(strings.into_iter().collect::<Strings>(), expected);
+            assert_eq!(rstrs.iter().collect::<Strings>(), expected);
+            assert_eq!(rstrs.into_iter().collect::<Strings>(), expected);
+            assert_eq!(strs.map(Cow::from).into_iter().collect::<Strings>(), expected);
+
+            let with_na = Strings::from_values([Rstr::from("a"), Rstr::na()]);
+            assert_eq!([Some("a"), None].into_iter().collect::<Strings>(), with_na);
+            assert_eq!([Some(String::from("a")), None].into_iter().collect::<Strings>(), with_na);
+            assert_eq!([Some(Rstr::from("a")), None].into_iter().collect::<Strings>(), with_na);
+        }
+    }
 
     #[test]
     fn new() {
