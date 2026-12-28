@@ -150,3 +150,15 @@ test_that("abort! with call shows caller in error", {
     c("my_checker", "1")
   )
 })
+
+test_that("abort! and throw_r_error do not leak the arguments", {
+  mem <- function() sum(gc(full = TRUE)[, 2])
+  forms <- c("message", "message_call", "body", "body_call", "throw_r_error")
+  for (form in forms) {
+    f <- function(x) cnd_error_leak(x, form, environment())
+    expect_error(f(raw(1)), "nope")
+    before <- mem()
+    for (i in 1:20) try(f(raw(1e6)), silent = TRUE)
+    expect_lt(mem() - before, 5)
+  }
+})

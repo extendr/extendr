@@ -274,7 +274,7 @@ pub(crate) fn make_function_wrappers(
                 Ok(Err(conversion_err)) => {
                     let err_string = conversion_err.to_string();
                     drop(conversion_err); // try_from=true errors contain Robj, this must be dropped to not leak
-                    extendr_api::throw_r_error(&err_string);
+                    extendr_api::thread_safety::trigger_r_error(&err_string);
                 }
                 // any panic (induced by user func code or if user func yields a Result-Err as return value)
                 Err(unwind_err) => {
@@ -286,7 +286,7 @@ pub(crate) fn make_function_wrappers(
                         format!("User function panicked: {}", #r_name_str)
                     };
 
-                    extendr_api::throw_r_error(&panic_msg);
+                    extendr_api::thread_safety::trigger_r_error(&panic_msg);
                 }
             }
         }

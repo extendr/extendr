@@ -1,5 +1,6 @@
 use super::PstreamFormat;
-use crate::{catch_r_error, error::Error, error::Result, robj::Robj, throw_r_error};
+use crate::thread_safety::trigger_r_error;
+use crate::{catch_r_error, error::Error, error::Result, robj::Robj};
 use extendr_ffi::{R_NilValue, R_Unserialize, R_inpstream_st, R_inpstream_t, SEXP};
 use std::io::Read;
 
@@ -42,7 +43,7 @@ pub trait Load {
             let reader = &mut *((*arg1).data as *mut R);
             let buf = std::slice::from_raw_parts_mut(arg2 as *mut u8, arg3 as usize);
             if let Err(e) = reader.read_exact(buf) {
-                throw_r_error(format!("failed to read R serialization stream: {e}"));
+                trigger_r_error(format!("failed to read R serialization stream: {e}"));
             }
         }
 

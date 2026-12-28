@@ -1,4 +1,5 @@
 use super::*;
+use crate::thread_safety::trigger_r_error;
 use extendr_ffi::*;
 use prelude::{Rbool, Rcplx, Rfloat, Rint};
 
@@ -1048,7 +1049,7 @@ impl Altrep {
                     Err(e) => {
                         let msg = e.to_string();
                         drop(e);
-                        throw_r_error(msg)
+                        trigger_r_error(msg)
                     }
                 }
             }

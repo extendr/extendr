@@ -307,6 +307,8 @@ cnd_abort_with_call <- function(msg, call = NULL) .Call(wrap__cnd_abort_with_cal
 
 throw_error_with_percent <- function(msg) .Call(wrap__throw_error_with_percent, msg)
 
+cnd_error_leak <- function(data, form, call) .Call(wrap__cnd_error_leak, data, form, call)
+
 sum_many_args_same_type <- function(x, y, z) .Call(wrap__sum_many_args_same_type, x, y, z)
 
 #' Class for testing (exported)
