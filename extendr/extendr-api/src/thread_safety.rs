@@ -1,9 +1,9 @@
 //! Provide limited protection for multithreaded access to the R API.
 use crate::*;
 use extendr_ffi::{
-    R_MakeUnwindCont, R_UnwindProtect, Rboolean, Rf_error, Rf_protect, Rf_unprotect,
+    R_MakeUnwindCont, R_UnwindProtect, Rboolean, Rf_error, Rf_errorcall, Rf_protect, Rf_unprotect,
 };
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::sync::Mutex;
 
 /// A global lock, that should represent the global lock on the R-API.
@@ -46,15 +46,32 @@ where
     result
 }
 
+thread_local! {
+    /// captures the `call` that is being aborted for better error message
+    pub(crate) static ABORT_CALL: RefCell<Option<Robj>> = const { RefCell::new(None) };
+}
+
 static mut R_ERROR_BUF: Option<std::ffi::CString> = None;
 
-/// Signals an error via [extendr_ffi::Rf_error]
 pub fn throw_r_error<S: AsRef<str>>(s: S) -> ! {
+    // trigger a panic here without `panic!()` which prevents the "thread panicked" message
+    std::panic::resume_unwind(Box::new(s.as_ref().to_string()))
+}
+
+/// internal utility to start the R error
+#[doc(hidden)]
+pub fn trigger_r_error<S: AsRef<str>>(s: S) -> ! {
     let s = s.as_ref();
     unsafe {
         R_ERROR_BUF = Some(crate::conditions::to_c_message(s));
         let ptr = std::ptr::addr_of!(R_ERROR_BUF);
         let msg = (*ptr).as_ref().map_or(c"".as_ptr(), |msg| msg.as_ptr());
+        // if the call is provided we attach that to the error
+        if let Some(call) = ABORT_CALL.take() {
+            let sexp = Rf_protect(call.get());
+            drop(call);
+            Rf_errorcall(sexp, c"%s".as_ptr(), msg);
+        }
         Rf_error(c"%s".as_ptr(), msg);
     };
 }

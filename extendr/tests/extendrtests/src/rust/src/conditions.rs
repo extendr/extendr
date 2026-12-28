@@ -52,6 +52,21 @@ fn throw_error_with_percent(msg: &str) {
     extendr_api::throw_r_error(msg);
 }
 
+#[extendr]
+fn cnd_error_leak(data: Robj, form: &str, call: Environment) {
+    if data.is_null() {
+        return;
+    }
+    match form {
+        "message" => abort!("nope"),
+        "message_call" => abort!("nope", call = call),
+        "body" => abort!("nope", &["detail"]),
+        "body_call" => abort!("nope", &["detail"], call),
+        "throw_r_error" => throw_r_error("nope"),
+        _ => (),
+    }
+}
+
 extendr_module! {
     mod conditions;
     fn roundtrip_condition;
@@ -63,4 +78,5 @@ extendr_module! {
     fn cnd_abort_with_body;
     fn cnd_abort_with_call;
     fn throw_error_with_percent;
+    fn cnd_error_leak;
 }

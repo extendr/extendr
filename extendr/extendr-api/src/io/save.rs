@@ -1,7 +1,8 @@
 //! Wrapper for R output streams.
 
 use super::PstreamFormat;
-use crate::{catch_r_error, error::Error, error::Result, robj::GetSexp, throw_r_error};
+use crate::thread_safety::trigger_r_error;
+use crate::{catch_r_error, error::Error, error::Result, robj::GetSexp};
 use extendr_ffi::{
     R_NilValue, R_Serialize, R_outpstream_st, R_outpstream_t, R_pstream_data_t, R_pstream_format_t,
     SEXP,
@@ -30,7 +31,7 @@ impl<W: Write> OutStream<W> {
             let writer = &mut *((*arg1).data as *mut W);
             let b = [arg2 as u8];
             if let Err(e) = writer.write_all(&b) {
-                throw_r_error(format!("failed to write R serialization stream: {e}"));
+                trigger_r_error(format!("failed to write R serialization stream: {e}"));
             }
         }
 
@@ -42,7 +43,7 @@ impl<W: Write> OutStream<W> {
             let writer = &mut *((*arg1).data as *mut W);
             let b = std::slice::from_raw_parts(arg2 as *mut u8, arg3 as usize);
             if let Err(e) = writer.write_all(b) {
-                throw_r_error(format!("failed to write R serialization stream: {e}"));
+                trigger_r_error(format!("failed to write R serialization stream: {e}"));
             }
         }
 

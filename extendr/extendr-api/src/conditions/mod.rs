@@ -441,50 +441,27 @@ macro_rules! warn {
     }};
 }
 
+#[doc(hidden)]
+pub fn unwind_abort(header: &str, body: &[&str], call: Option<Robj>) -> ! {
+    crate::thread_safety::ABORT_CALL.set(Some(call.unwrap_or_else(|| ().into())));
+    std::panic::resume_unwind(Box::new(format_cnd_message(header, body)))
+}
+
 /// Signal an error with an rlang-style formatted message.
 #[macro_export]
 macro_rules! abort {
-    ($msg:expr) => {{
-        let formatted = $crate::conditions::format_cnd_message($msg, &[]);
-        let c_msg = $crate::conditions::to_c_message(formatted);
-        unsafe {
-            $crate::Rf_errorcall($crate::R_NilValue, c"%s".as_ptr(), c_msg.as_ptr());
-        }
-    }};
-
-    ($msg:expr, call = $call:expr) => {{
-        let formatted = $crate::conditions::format_cnd_message($msg, &[]);
-        let c_msg = $crate::conditions::to_c_message(formatted);
-        let call_robj = $call.call();
-        unsafe {
-            let call_sexp = call_robj
-                .as_ref()
-                .map(|c| c.get())
-                .unwrap_or($crate::R_NilValue);
-            $crate::Rf_errorcall(call_sexp, c"%s".as_ptr(), c_msg.as_ptr());
-        }
-    }};
-
-    ($msg:expr, $body:expr) => {{
-        let formatted = $crate::conditions::format_cnd_message($msg, $body);
-        let c_msg = $crate::conditions::to_c_message(formatted);
-        unsafe {
-            $crate::Rf_errorcall($crate::R_NilValue, c"%s".as_ptr(), c_msg.as_ptr());
-        }
-    }};
-
-    ($msg:expr, $body:expr, $call:expr) => {{
-        let formatted = $crate::conditions::format_cnd_message($msg, $body);
-        let c_msg = $crate::conditions::to_c_message(formatted);
-        let call_robj = $call.call();
-        unsafe {
-            let call_sexp = call_robj
-                .as_ref()
-                .map(|c| c.get())
-                .unwrap_or($crate::R_NilValue);
-            $crate::Rf_errorcall(call_sexp, c"%s".as_ptr(), c_msg.as_ptr());
-        }
-    }};
+    ($msg:expr) => {
+        $crate::conditions::unwind_abort($msg, &[], None)
+    };
+    ($msg:expr, call = $call:expr) => {
+        $crate::conditions::unwind_abort($msg, &[], $call.call())
+    };
+    ($msg:expr, $body:expr) => {
+        $crate::conditions::unwind_abort($msg, $body, None)
+    };
+    ($msg:expr, $body:expr, $call:expr) => {
+        $crate::conditions::unwind_abort($msg, $body, $call.call())
+    };
 }
 
 #[cfg(test)]
