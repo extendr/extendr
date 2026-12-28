@@ -148,11 +148,15 @@ macro_rules! gen_strings_from_iterator {
 }
 
 gen_strings_from_iterator!(
-    |v| str_to_character(v.as_ref()),
+    |v| str_to_character(v),
     <'a> &'a str,
     <'a, 'b> &'a &'b str,
-    <> String,
     <'a> &'a String,
+);
+
+gen_strings_from_iterator!(
+    |v| str_to_character(&v),
+    <> String,
     <'a> Cow<'a, str>,
 );
 
@@ -164,7 +168,7 @@ gen_strings_from_iterator!(
 
 gen_strings_from_iterator!(
     |v| match &v {
-        Some(v) => str_to_character(v.as_ref()),
+        Some(v) => str_to_character(v),
         None => R_NaString,
     },
     <'a> Option<&'a str>,
