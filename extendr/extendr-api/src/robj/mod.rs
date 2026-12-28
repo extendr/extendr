@@ -751,7 +751,7 @@ pub trait Attributes: Types + Length {
     where
         T: IntoIterator,
         T::IntoIter: ExactSizeIterator,
-        T::Item: AsRef<str>,
+        Strings: FromIterator<T::Item>,
     {
         let names = names.into_iter().collect::<Strings>();
         if names.len() != self.len() {
@@ -830,7 +830,7 @@ pub trait Attributes: Types + Length {
     where
         T: IntoIterator,
         T::IntoIter: ExactSizeIterator,
-        T::Item: AsRef<str>,
+        Strings: FromIterator<T::Item>,
     {
         self.set_attrib(Symbol::class(), class.into_iter().collect::<Strings>())
     }

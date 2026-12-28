@@ -107,7 +107,7 @@ impl List {
     where
         N: IntoIterator,
         N::IntoIter: ExactSizeIterator,
-        N::Item: AsRef<str>,
+        Strings: FromIterator<N::Item>,
         V: IntoIterator,
         V::IntoIter: ExactSizeIterator,
         V::Item: Into<Robj>,
