@@ -36,6 +36,21 @@ macros::gen_from_iterator_impl!(
     SEXP: CPLXSXP
 );
 
+macros::gen_from_iterator_map!(
+    vector_type: Complexes,
+    underlying_type: Rcplx,
+    r_prefix: COMPLEX,
+    SEXP: CPLXSXP,
+    owned: [
+        (f64, f64) => Rcplx::from,
+        Option<c64> => |v: Option<c64>| v.map_or(Rcplx::na(), Rcplx::from),
+    ],
+    borrowed: [
+        Rcplx => |v: &Rcplx| *v,
+        (f64, f64) => |v: &(f64, f64)| Rcplx::from(*v),
+    ],
+);
+
 impl Complexes {
     /// Get a region of elements from the vector.
     pub fn get_region(&self, index: usize, dest: &mut [Rcplx]) -> usize {
@@ -102,6 +117,26 @@ impl TryFrom<Vec<c64>> for Complexes {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn from_iterator_converts() {
+        test! {
+            let expected = Complexes::from_values([c64::new(1.0, 2.0), c64::new(3.0, 4.0)]);
+
+            let tuples = [(1.0, 2.0), (3.0, 4.0)];
+            assert_eq!(tuples.iter().collect::<Complexes>(), expected);
+            assert_eq!(tuples.into_iter().collect::<Complexes>(), expected);
+
+            let rcplxs = [Rcplx::new(1.0, 2.0), Rcplx::new(3.0, 4.0)];
+            assert_eq!(rcplxs.iter().collect::<Complexes>(), expected);
+
+            let with_na = [Some(c64::new(1.0, 2.0)), None]
+                .into_iter()
+                .collect::<Complexes>();
+            assert_eq!(with_na.elt(0), Rcplx::new(1.0, 2.0));
+            assert!(with_na.elt(1).is_na());
+        }
+    }
 
     #[test]
     fn new() {
