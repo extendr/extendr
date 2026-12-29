@@ -53,7 +53,7 @@ test_that("use_extendr() writes Makevars templates that link the Rust static lib
   # windows
   makevars_win <- brio::read_lines(file.path("src", "Makevars.win.in"))
   observed <- makevars_win[startsWith(makevars_win, "PKG_LIBS")]
-  expected <- "PKG_LIBS = -L$(LIBDIR) -ltestpkg -lws2_32 -ladvapi32 -luserenv -lbcrypt -lntdll -lsynchronization"
+  expected <- "PKG_LIBS = @LINK_FLAGS@ -L$(LIBDIR) -ltestpkg -lws2_32 -ladvapi32 -luserenv -lbcrypt -lntdll -lsynchronization"
   expect_identical(observed, expected)
 
   # not-windows
