@@ -109,14 +109,18 @@ jobs:
           # For more details, please refer to https://github.com/r-windows/rtools-packages/blob/2407b23f1e0925bbb20a4162c963600105236318/mingw-w64-gcc/PKGBUILD#L313-L316
 
           New-Item -Path libgcc_mock -Type Directory
-          New-Item -Path libgcc_mock\libgcc_eh.a -Type File
-          New-Item -Path libgcc_mock\libgcc_s.a -Type File
+          New-Item -Path libgcc_mock\libgcc_eh.a -Type File -Value "!<arch>`n"
+          New-Item -Path libgcc_mock\libgcc_s.a -Type File -Value "!<arch>`n"
 
           New-Item -Path .cargo -ItemType Directory -Force
           $pwd_slash = echo "${PWD}" | % {$_ -replace '\\','/'}
+          $rust_bin = "$(rustc --print sysroot)/lib/rustlib/$(rustc --print host-tuple)/bin" -replace '\\','/'
+          $lld_flags = "[`"-Clink-arg=-fuse-ld=lld`", `"-Clink-arg=-B${rust_bin}/gcc-ld`"]"
           @"
           [target.x86_64-pc-windows-gnu]
           linker = "x86_64-w64-mingw32.static.posix-gcc.exe"
+          rustflags = ${lld_flags}
+          rustdocflags = ${lld_flags}
 
           [env]
           LIBRARY_PATH = "${pwd_slash}/libgcc_mock"

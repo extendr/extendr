@@ -82,6 +82,24 @@ is_windows <- .Platform[["OS.type"]] == "windows"
   "x86_64-pc-windows-gnu"
 }
 
+# Rtools' linker breaks Rust >= 1.101
+.link_flags <- ""
+
+if (
+  is_windows &&
+    .windows_target == "x86_64-pc-windows-gnu" &&
+    utils::compareVersion(current_rust_version, "1.101") >= 0L
+) {
+  sysroot <- system("rustc --print sysroot", intern = TRUE)
+  sysroot <- gsub("\\", "/", sysroot, fixed = TRUE)
+  host <- system("rustc --print host-tuple", intern = TRUE)
+  .link_flags <- sprintf(
+    '-fuse-ld=lld -B"%s/lib/rustlib/%s/bin/gcc-ld"',
+    sysroot,
+    host
+  )
+}
+
 # if windows we replace in the Makevars.win.in
 mv_fp <- ifelse(
   is_windows,
@@ -109,6 +127,7 @@ mv_txt <- readLines(mv_fp)
 new_txt <- gsub("@CRAN_FLAGS@", .cran_flags, mv_txt) |>
   gsub("@PROFILE@", .profile, x = _) |>
   gsub("@WINDOWS_TARGET@", .windows_target, x = _) |>
+  gsub("@LINK_FLAGS@", .link_flags, x = _) |>
   gsub("@CLEAN_TARGET@", .clean_targets, x = _) |>
   gsub("@LIBDIR@", .libdir, x = _) |>
   gsub("@TARGET@", .target, x = _) |>
